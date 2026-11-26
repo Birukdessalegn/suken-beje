@@ -249,4 +249,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyEtb => 'ETB';
+
+  @override
+  String get welcomeBackTitle => 'Welcome Back!';
+
+  @override
+  String get changePhoneNumber => 'Change phone number';
+
+  @override
+  String get viewDetails => 'View Details';
+
+  @override
+  String get viewReports => 'View Reports';
+
+  @override
+  String get optionalShopLogo => 'Shop Logo (Optional)';
+
+  @override
+  String get uploadLogoHint => 'Tap to add your shop logo';
+
+  @override
+  String get thisWeek => 'This Week';
+
+  @override
+  String get lastWeek => 'Last Week';
+
+  @override
+  String get newHereHint =>
+      'New to Suken Beje? Your shop account is created automatically after verification.';
 }

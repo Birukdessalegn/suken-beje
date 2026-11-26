@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
+import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/currency_formatter.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/dashboard/presentation/widgets/metric_card.dart';
@@ -10,12 +11,20 @@ import 'package:suken_beje/features/dashboard/presentation/widgets/weekly_sales_
 import 'package:suken_beje/features/shop_management/domain/entities/shop.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
+import 'package:suken_beje/shared/widgets/responsive_container.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  bool _showThisWeek = true;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final userProfile = ref.watch(currentUserProfileProvider).valueOrNull;
     final activeShop = ref.watch(activeShopProvider);
@@ -26,39 +35,49 @@ class DashboardScreen extends ConsumerWidget {
         ? userProfile!.fullName.split(' ').first
         : 'Owner';
 
+    final isWide = MediaQuery.sizeOf(context).width >= 720;
+
     return Scaffold(
+      backgroundColor: AppColors.backgroundWhite,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // Header
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                child: Row(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.xxl,
+          ),
+          child: ResponsiveContainer(
+            maxWidth: 960,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Header
+                Row(
                   children: [
                     Container(
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
                         gradient: AppColors.brandGradient,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        boxShadow: AppShadows.elevated,
                       ),
                       child: Icon(
                         activeShop?.shopType.icon ?? Icons.storefront_rounded,
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: InkWell(
                         onTap: () => _showShopSwitcher(
                           context,
-                          ref,
                           shops,
                           activeShop,
                           localeCode,
                         ),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -71,7 +90,7 @@ class DashboardScreen extends ConsumerWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style:
-                                        Theme.of(context).textTheme.titleMedium,
+                                        Theme.of(context).textTheme.titleLarge,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
@@ -83,12 +102,11 @@ class DashboardScreen extends ConsumerWidget {
                               ],
                             ),
                             Text(
-                              '${l10n.helloGreeting(ownerName)} • ${activeShop?.shopType.localizedName(localeCode) ?? ''}',
+                              '${l10n.helloGreeting(ownerName)}'
+                              '${activeShop != null ? ' • ${activeShop.shopType.localizedName(localeCode)}' : ''}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: AppColors.textSecondary,
-                                  ),
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
                         ),
@@ -108,23 +126,20 @@ class DashboardScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
 
-            // Clearly labeled Sample Data Banner (Milestone 1)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
+                const SizedBox(height: AppSpacing.lg),
+
+                // Sample Data Mode indicator
+                Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
+                    horizontal: AppSpacing.md,
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceLightPurple,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
-                      color: AppColors.primaryPurple.withValues(alpha: 0.25),
+                      color: AppColors.primaryPurple.withValues(alpha: 0.2),
                     ),
                   ),
                   child: Row(
@@ -134,187 +149,207 @@ class DashboardScreen extends ConsumerWidget {
                         size: 18,
                         color: AppColors.primaryPurple,
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           l10n.sampleDataBanner,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primaryPurpleDark,
+                            color: AppColors.secondaryPurple,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
 
-            // 4 Metric Cards
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              sliver: SliverGrid.count(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.32,
-                children: [
-                  MetricCard(
-                    title: l10n.todaysSales,
-                    value: CurrencyFormatter.formatEtb(
-                      1245000,
-                      currencyLabel: l10n.currencyEtb,
-                    ),
-                    icon: Icons.payments_outlined,
-                    badgeText: 'Sample',
-                  ),
-                  MetricCard(
-                    title: l10n.netProfit,
-                    value: CurrencyFormatter.formatEtb(
-                      328000,
-                      currencyLabel: l10n.currencyEtb,
-                    ),
-                    icon: Icons.trending_up_rounded,
-                    iconColor: AppColors.positiveGreen,
-                    iconBgColor: AppColors.positiveGreenBg,
-                    valueColor: AppColors.positiveGreen,
-                    badgeText: 'Sample',
-                  ),
-                  MetricCard(
-                    title: l10n.productsSold,
-                    value: '42',
-                    icon: Icons.shopping_bag_outlined,
-                  ),
-                  MetricCard(
-                    title: l10n.stockValue,
-                    value: CurrencyFormatter.formatEtb(
-                      18500000,
-                      currencyLabel: l10n.currencyEtb,
-                    ),
-                    icon: Icons.inventory_2_outlined,
-                  ),
-                ],
-              ),
-            ),
+                const SizedBox(height: AppSpacing.lg),
 
-            // Quick Actions
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // 4 Financial Metric Cards
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: isWide ? 4 : 2,
+                  mainAxisSpacing: AppSpacing.md,
+                  crossAxisSpacing: AppSpacing.md,
+                  childAspectRatio: isWide ? 1.25 : 1.32,
                   children: [
-                    Text(
-                      l10n.quickActions,
-                      style: Theme.of(context).textTheme.titleMedium,
+                    MetricCard(
+                      title: l10n.todaysSales,
+                      value: CurrencyFormatter.formatEtb(
+                        1245000,
+                        currencyLabel: l10n.currencyEtb,
+                      ),
+                      icon: Icons.payments_outlined,
+                      badgeText: 'Sample',
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _QuickActionChip(
-                            icon: Icons.point_of_sale_rounded,
-                            label: l10n.newSale,
-                            isPrimary: true,
-                            onTap: () => context.go(AppRoutes.sales),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _QuickActionChip(
-                            icon: Icons.add_box_outlined,
-                            label: l10n.addProduct,
-                            onTap: () => context.go(AppRoutes.inventory),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _QuickActionChip(
-                            icon: Icons.bar_chart_rounded,
-                            label: l10n.reports,
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.comingSoonMilestone),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
+                    MetricCard(
+                      title: l10n.netProfit,
+                      value: CurrencyFormatter.formatEtb(
+                        328000,
+                        currencyLabel: l10n.currencyEtb,
+                      ),
+                      icon: Icons.trending_up_rounded,
+                      iconColor: AppColors.positiveGreen,
+                      iconBgColor: AppColors.positiveGreenBg,
+                      valueColor: AppColors.positiveGreen,
+                      badgeText: 'Sample',
+                    ),
+                    MetricCard(
+                      title: l10n.productsSold,
+                      value: '42',
+                      icon: Icons.shopping_bag_outlined,
+                    ),
+                    MetricCard(
+                      title: l10n.stockValue,
+                      value: CurrencyFormatter.formatEtb(
+                        18500000,
+                        currencyLabel: l10n.currencyEtb,
+                      ),
+                      icon: Icons.inventory_2_outlined,
                     ),
                   ],
                 ),
-              ),
-            ),
 
-            // Weekly Sales Trend Chart
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: Container(
-                  padding: const EdgeInsets.all(18),
+                const SizedBox(height: AppSpacing.xl),
+
+                // Quick Actions
+                SectionHeader(title: l10n.quickActions),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuickActionCard(
+                        icon: Icons.point_of_sale_rounded,
+                        label: l10n.newSale,
+                        isPrimary: true,
+                        onTap: () => context.go(AppRoutes.sales),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _QuickActionCard(
+                        icon: Icons.add_box_outlined,
+                        label: l10n.addProduct,
+                        onTap: () => context.go(AppRoutes.inventory),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _QuickActionCard(
+                        icon: Icons.bar_chart_rounded,
+                        label: l10n.viewReports,
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.comingSoonMilestone)),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: AppSpacing.xl),
+
+                // Weekly Sales Analytics Card
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceWhite,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                     border: Border.all(color: AppColors.borderLight),
+                    boxShadow: AppShadows.card,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            l10n.weeklySalesTrend,
-                            style: Theme.of(context).textTheme.titleMedium,
+                          Expanded(
+                            child: Text(
+                              l10n.weeklySalesTrend,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                           ),
-                          Text(
-                            l10n.currencyEtb,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textMuted,
+                          SegmentedButton<bool>(
+                            showSelectedIcon: false,
+                            segments: [
+                              ButtonSegment(
+                                value: true,
+                                label: Text(
+                                  l10n.thisWeek,
+                                  style: const TextStyle(fontSize: 11.5),
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: false,
+                                label: Text(
+                                  l10n.lastWeek,
+                                  style: const TextStyle(fontSize: 11.5),
+                                ),
+                              ),
+                            ],
+                            selected: {_showThisWeek},
+                            onSelectionChanged: (s) {
+                              setState(() => _showThisWeek = s.first);
+                            },
+                            style: const ButtonStyle(
+                              visualDensity: VisualDensity.compact,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-                      const WeeklySalesChart(
-                        dailySalesEtb: [
-                          8400,
-                          11200,
-                          9500,
-                          14300,
-                          12800,
-                          16900,
-                          12450,
-                        ],
+                      const SizedBox(height: AppSpacing.lg),
+                      WeeklySalesChart(
+                        dailySalesEtb: _showThisWeek
+                            ? const [
+                                8400,
+                                11200,
+                                9500,
+                                14300,
+                                12800,
+                                16900,
+                                12450,
+                              ]
+                            : const [
+                                7100,
+                                9400,
+                                8800,
+                                11500,
+                                10200,
+                                13400,
+                                10900,
+                              ],
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
 
-            // Low-stock warning banner
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
+                const SizedBox(height: AppSpacing.lg),
+
+                // Low-stock Warning Banner
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
                     color: AppColors.warningOrangeBg,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.warning_amber_rounded,
-                        color: AppColors.warningOrange,
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: const Icon(
+                          Icons.warning_amber_rounded,
+                          color: AppColors.warningOrange,
+                        ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,82 +364,124 @@ class DashboardScreen extends ConsumerWidget {
                             Text(
                               l10n.lowStockAlertSubtitle(4),
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 12.5,
                                 color: AppColors.textSecondary,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.warningOrange,
+                      TextButton(
+                        onPressed: () => context.go(AppRoutes.inventory),
+                        child: Text(
+                          l10n.viewDetails,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textDarkNavy,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
 
-            // Best-Selling & Recent Transactions
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.bestSellingProducts,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 10),
-                    _SampleListCard(
-                      items: [
-                        (
-                          'Sample Item A',
-                          '14 sold',
-                          CurrencyFormatter.formatEtb(420000, currencyLabel: l10n.currencyEtb),
-                        ),
-                        (
-                          'Sample Item B',
-                          '9 sold',
-                          CurrencyFormatter.formatEtb(270000, currencyLabel: l10n.currencyEtb),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      l10n.recentTransactions,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 10),
-                    _SampleListCard(
-                      items: [
-                        (
-                          'Sale #SAMPLE-104',
-                          'Telebirr • Today 11:15 AM',
-                          CurrencyFormatter.formatEtb(185000, currencyLabel: l10n.currencyEtb),
-                        ),
-                        (
-                          'Sale #SAMPLE-103',
-                          'Cash • Today 10:40 AM',
-                          CurrencyFormatter.formatEtb(95000, currencyLabel: l10n.currencyEtb),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+                const SizedBox(height: AppSpacing.xl),
+
+                // Best-Selling Products & Recent Sales
+                if (isWide)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _buildBestSellingSection(context, l10n),
+                      ),
+                      const SizedBox(width: AppSpacing.lg),
+                      Expanded(
+                        child: _buildRecentSalesSection(context, l10n),
+                      ),
+                    ],
+                  )
+                else ...[
+                  _buildBestSellingSection(context, l10n),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildRecentSalesSection(context, l10n),
+                ],
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
+  Widget _buildBestSellingSection(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(title: l10n.bestSellingProducts),
+        const SizedBox(height: AppSpacing.sm),
+        _SampleListCard(
+          items: [
+            (
+              'Sample Item A',
+              '14 sold',
+              CurrencyFormatter.formatEtb(
+                420000,
+                currencyLabel: l10n.currencyEtb,
+              ),
+            ),
+            (
+              'Sample Item B',
+              '9 sold',
+              CurrencyFormatter.formatEtb(
+                270000,
+                currencyLabel: l10n.currencyEtb,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRecentSalesSection(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(title: l10n.recentTransactions),
+        const SizedBox(height: AppSpacing.sm),
+        _SampleListCard(
+          items: [
+            (
+              'Sale #SAMPLE-104',
+              'Telebirr • Today 11:15 AM',
+              CurrencyFormatter.formatEtb(
+                185000,
+                currencyLabel: l10n.currencyEtb,
+              ),
+            ),
+            (
+              'Sale #SAMPLE-103',
+              'Cash • Today 10:40 AM',
+              CurrencyFormatter.formatEtb(
+                95000,
+                currencyLabel: l10n.currencyEtb,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   void _showShopSwitcher(
     BuildContext context,
-    WidgetRef ref,
     List<Shop> shops,
     Shop? activeShop,
     String localeCode,
@@ -425,7 +502,7 @@ class DashboardScreen extends ConsumerWidget {
                   l10n.switchShop,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 ...shops.map((shop) {
                   final isSelected = shop.id == activeShop?.id;
                   return ListTile(
@@ -476,8 +553,8 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
-class _QuickActionChip extends StatelessWidget {
-  const _QuickActionChip({
+class _QuickActionCard extends StatelessWidget {
+  const _QuickActionCard({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -493,15 +570,19 @@ class _QuickActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.lg,
+          horizontal: AppSpacing.sm,
+        ),
         decoration: BoxDecoration(
-          color: isPrimary ? AppColors.primaryPurple : AppColors.surfaceWhite,
-          borderRadius: BorderRadius.circular(14),
-          border: isPrimary
-              ? null
-              : Border.all(color: AppColors.borderLight),
+          gradient: isPrimary ? AppColors.brandGradient : null,
+          color: isPrimary ? null : AppColors.surfaceWhite,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border:
+              isPrimary ? null : Border.all(color: AppColors.borderLight),
+          boxShadow: isPrimary ? AppShadows.elevated : AppShadows.card,
         ),
         child: Column(
           children: [
@@ -509,13 +590,14 @@ class _QuickActionChip extends StatelessWidget {
               icon,
               color: isPrimary ? Colors.white : AppColors.primaryPurple,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: isPrimary ? Colors.white : AppColors.textDarkNavy,
               ),
@@ -537,8 +619,9 @@ class _SampleListCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surfaceWhite,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.borderLight),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         children: [
@@ -546,9 +629,15 @@ class _SampleListCard extends StatelessWidget {
             ListTile(
               title: Text(
                 items[i].$1,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14.5,
+                ),
               ),
-              subtitle: Text(items[i].$2),
+              subtitle: Text(
+                items[i].$2,
+                style: const TextStyle(fontSize: 12.5),
+              ),
               trailing: Text(
                 items[i].$3,
                 style: const TextStyle(

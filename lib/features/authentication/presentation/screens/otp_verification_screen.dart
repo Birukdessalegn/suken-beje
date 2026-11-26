@@ -6,9 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
+import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
+import 'package:suken_beje/shared/widgets/app_buttons.dart';
+import 'package:suken_beje/shared/widgets/responsive_container.dart';
+import 'package:suken_beje/shared/widgets/suken_logo.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
   const OtpVerificationScreen({
@@ -30,7 +34,9 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
 }
 
 class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
-  final _otpController = TextEditingController();
+  static const int _otpLength = 6;
+  late final List<TextEditingController> _digitControllers;
+  late final List<FocusNode> _focusNodes;
   late String _verificationId;
   int? _resendToken;
   Timer? _timer;
@@ -41,10 +47,14 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   @override
   void initState() {
     super.initState();
+    _digitControllers = List.generate(_otpLength, (_) => TextEditingController());
+    _focusNodes = List.generate(_otpLength, (_) => FocusNode());
     _verificationId = widget.verificationId;
     _resendToken = widget.resendToken;
     _startCountdown();
   }
+
+  String get _otpCode => _digitControllers.map((c) => c.text.trim()).join();
 
   void _startCountdown() {
     _timer?.cancel();
@@ -59,10 +69,30 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     });
   }
 
+  void _onDigitChanged(int index, String value) {
+    if (value.length > 1) {
+      // Handle paste of full 6-digit code
+      final digits = value.replaceAll(RegExp(r'\D'), '');
+      for (var i = 0; i < _otpLength; i++) {
+        _digitControllers[i].text = i < digits.length ? digits[i] : '';
+      }
+      final nextIndex =
+          digits.length >= _otpLength ? _otpLength - 1 : digits.length;
+      _focusNodes[nextIndex].requestFocus();
+      return;
+    }
+
+    if (value.isNotEmpty && index < _otpLength - 1) {
+      _focusNodes[index + 1].requestFocus();
+    } else if (value.isEmpty && index > 0) {
+      _focusNodes[index - 1].requestFocus();
+    }
+  }
+
   Future<void> _verifyOtp() async {
     final l10n = AppLocalizations.of(context);
-    final code = _otpController.text.trim();
-    if (code.length != 6) {
+    final code = _otpCode;
+    if (code.length != _otpLength) {
       setState(() => _errorMessage = l10n.otpInvalid);
       return;
     }
@@ -140,7 +170,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _otpController.dispose();
+    for (final c in _digitControllers) {
+      c.dispose();
+    }
+    for (final f in _focusNodes) {
+      f.dispose();
+    }
     super.dispose();
   }
 
@@ -151,79 +186,132 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.otpTitle)),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.otpSubtitle(widget.phoneNumber),
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xxl),
+          child: ResponsiveContainer(
+            maxWidth: 460,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceWhite,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                border: Border.all(color: AppColors.borderLight),
+                boxShadow: AppShadows.card,
               ),
-              const SizedBox(height: 24),
-              TextField(
-                controller: _otpController,
-                enabled: !_isVerifying,
-                keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
-                maxLength: 6,
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 12,
-                ),
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  hintText: '••••••',
-                  counterText: '',
-                ),
-              ),
-              if (_errorMessage != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.criticalRedBg,
-                    borderRadius: BorderRadius.circular(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: SukenLogo(size: 56)),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    l10n.otpTitle,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  child: Text(
-                    _errorMessage!,
-                    style: const TextStyle(
-                      color: AppColors.criticalRed,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.otpSubtitle(widget.phoneNumber),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                ),
-              ],
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _isVerifying ? null : _verifyOtp,
-                child: _isVerifying
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.4,
-                          color: Colors.white,
+                  const SizedBox(height: AppSpacing.xxl),
+
+                  // 6-digit OTP boxes
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(_otpLength, (index) {
+                      return SizedBox(
+                        width: 46,
+                        height: 56,
+                        child: TextField(
+                          controller: _digitControllers[index],
+                          focusNode: _focusNodes[index],
+                          enabled: !_isVerifying,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
+                          maxLength: 6,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textDarkNavy,
+                          ),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: InputDecoration(
+                            counterText: '',
+                            contentPadding: EdgeInsets.zero,
+                            filled: true,
+                            fillColor: AppColors.backgroundWhite,
+                            border: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.md),
+                              borderSide: const BorderSide(
+                                color: AppColors.borderLight,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.md),
+                              borderSide: const BorderSide(
+                                color: AppColors.primaryPurple,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                          onChanged: (value) => _onDigitChanged(index, value),
                         ),
-                      )
-                    : Text(l10n.verifyOtpButton),
+                      );
+                    }),
+                  ),
+
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: AppColors.criticalRedBg,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                      child: Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.criticalRed,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: AppSpacing.xxl),
+                  PrimaryButton(
+                    label: l10n.verifyOtpButton,
+                    isLoading: _isVerifying,
+                    onPressed: _isVerifying ? null : _verifyOtp,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextButton(
+                    onPressed: _secondsRemaining == 0 && !_isVerifying
+                        ? _resendOtp
+                        : null,
+                    child: Text(
+                      _secondsRemaining > 0
+                          ? l10n.resendOtpCountdown(_secondsRemaining)
+                          : l10n.resendOtpButton,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _isVerifying ? null : () => context.pop(),
+                    child: Text(
+                      l10n.changePhoneNumber,
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: _secondsRemaining == 0 && !_isVerifying
-                    ? _resendOtp
-                    : null,
-                child: Text(
-                  _secondsRemaining > 0
-                      ? l10n.resendOtpCountdown(_secondsRemaining)
-                      : l10n.resendOtpButton,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

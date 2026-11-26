@@ -246,4 +246,31 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get currencyEtb => 'ብር';
+
+  @override
+  String get welcomeBackTitle => 'እንኳን ደህና መጡ!';
+
+  @override
+  String get changePhoneNumber => 'ስልክ ቁጥር ቀይር';
+
+  @override
+  String get viewDetails => 'ዝርዝር ይመልከቱ';
+
+  @override
+  String get viewReports => 'ሪፖርቶችን ይመልከቱ';
+
+  @override
+  String get optionalShopLogo => 'የሱቅ አርማ (አማራጭ)';
+
+  @override
+  String get uploadLogoHint => 'የሱቅዎን አርማ ለመጨመር ይንኩ';
+
+  @override
+  String get thisWeek => 'ይህ ሳምንት';
+
+  @override
+  String get lastWeek => 'ያለፈው ሳምንት';
+
+  @override
+  String get newHereHint => 'ለሱቄን በእጄ አዲስ ነዎት? ከማረጋገጫ በኋላ መለያዎ በራስ-ሰር ይፈጠራል።';
 }

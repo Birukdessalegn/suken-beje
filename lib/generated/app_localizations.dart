@@ -553,6 +553,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ETB'**
   String get currencyEtb;
+
+  /// No description provided for @welcomeBackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome Back!'**
+  String get welcomeBackTitle;
+
+  /// No description provided for @changePhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change phone number'**
+  String get changePhoneNumber;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get viewDetails;
+
+  /// No description provided for @viewReports.
+  ///
+  /// In en, this message translates to:
+  /// **'View Reports'**
+  String get viewReports;
+
+  /// No description provided for @optionalShopLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Logo (Optional)'**
+  String get optionalShopLogo;
+
+  /// No description provided for @uploadLogoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add your shop logo'**
+  String get uploadLogoHint;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get thisWeek;
+
+  /// No description provided for @lastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Week'**
+  String get lastWeek;
+
+  /// No description provided for @newHereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Suken Beje? Your shop account is created automatically after verification.'**
+  String get newHereHint;
 }
 
 class _AppLocalizationsDelegate

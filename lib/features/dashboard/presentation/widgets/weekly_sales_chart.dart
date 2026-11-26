@@ -20,7 +20,7 @@ class WeeklySalesChart extends StatelessWidget {
     );
 
     return SizedBox(
-      height: 180,
+      height: 185,
       child: LineChart(
         LineChartData(
           gridData: FlGridData(
@@ -57,8 +57,8 @@ class WeeklySalesChart extends StatelessWidget {
                       days[idx],
                       style: const TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   );
@@ -71,15 +71,23 @@ class WeeklySalesChart extends StatelessWidget {
               spots: spots,
               isCurved: true,
               color: AppColors.primaryPurple,
-              barWidth: 3,
-              dotData: const FlDotData(show: true),
+              barWidth: 3.2,
+              dotData: FlDotData(
+                show: true,
+                getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
+                  radius: 3.5,
+                  color: AppColors.surfaceWhite,
+                  strokeWidth: 2.2,
+                  strokeColor: AppColors.primaryPurple,
+                ),
+              ),
               belowBarData: BarAreaData(
                 show: true,
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.primaryPurple.withValues(alpha: 0.25),
+                    AppColors.primaryPurple.withValues(alpha: 0.24),
                     AppColors.primaryPurple.withValues(alpha: 0.0),
                   ],
                 ),

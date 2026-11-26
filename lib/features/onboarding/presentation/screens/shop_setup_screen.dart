@@ -3,10 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
+import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/shop_management/domain/entities/shop_type.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
+import 'package:suken_beje/shared/widgets/app_buttons.dart';
+import 'package:suken_beje/shared/widgets/app_text_fields.dart';
+import 'package:suken_beje/shared/widgets/responsive_container.dart';
 
 class ShopSetupScreen extends ConsumerStatefulWidget {
   const ShopSetupScreen({
@@ -82,162 +86,251 @@ class _ShopSetupScreenState extends ConsumerState<ShopSetupScreen> {
           : null,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!widget.isAddingAdditionalShop) ...[
-                  LinearProgressIndicator(
-                    value: 1.0,
-                    backgroundColor: AppColors.surfaceLightPurple,
-                    borderRadius: BorderRadius.circular(8),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
+          child: ResponsiveContainer(
+            maxWidth: 560,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!widget.isAddingAdditionalShop) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      child: const LinearProgressIndicator(
+                        value: 1.0,
+                        minHeight: 6,
+                        backgroundColor: AppColors.surfaceLightPurple,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                  ],
+                  Text(
+                    l10n.onboardingShopTitle,
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  const SizedBox(height: 24),
-                ],
-                Text(
-                  l10n.onboardingShopTitle,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.onboardingShopSubtitle,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 20),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: ShopType.values.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 2.35,
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.onboardingShopSubtitle,
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  itemBuilder: (context, index) {
-                    final type = ShopType.values[index];
-                    final isSelected = type == _selectedType;
-                    return InkWell(
-                      onTap: _isCreating
-                          ? null
-                          : () => setState(() => _selectedType = type),
-                      borderRadius: BorderRadius.circular(16),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.surfaceLightPurple
-                              : AppColors.surfaceWhite,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isSelected
-                                ? AppColors.primaryPurple
-                                : AppColors.borderLight,
-                            width: isSelected ? 2 : 1,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
+                  const SizedBox(height: AppSpacing.xl),
+
+                  // 2-column Shop Type Selection Grid
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: ShopType.values.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: AppSpacing.md,
+                      crossAxisSpacing: AppSpacing.md,
+                      childAspectRatio: 2.35,
+                    ),
+                    itemBuilder: (context, index) {
+                      final type = ShopType.values[index];
+                      final isSelected = type == _selectedType;
+                      return InkWell(
+                        onTap: _isCreating
+                            ? null
+                            : () => setState(() => _selectedType = type),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        child: AnimatedScale(
+                          scale: isSelected ? 1.0 : 0.99,
+                          duration: const Duration(milliseconds: 160),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.sm,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.surfaceLightPurple
+                                  : AppColors.surfaceWhite,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.lg),
+                              border: Border.all(
                                 color: isSelected
                                     ? AppColors.primaryPurple
-                                    : AppColors.surfaceLightPurple,
-                                borderRadius: BorderRadius.circular(10),
+                                    : AppColors.borderLight,
+                                width: isSelected ? 2 : 1,
                               ),
-                              child: Icon(
-                                type.icon,
-                                size: 20,
-                                color: isSelected
-                                    ? Colors.white
-                                    : AppColors.primaryPurple,
-                              ),
+                              boxShadow: isSelected ? AppShadows.card : null,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                type.localizedName(localeCode),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w600,
-                                  color: AppColors.textDarkNavy,
+                            child: Row(
+                              children: [
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? AppColors.primaryPurple
+                                        : AppColors.surfaceLightPurple,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.sm),
+                                  ),
+                                  child: Icon(
+                                    type.icon,
+                                    size: 20,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : AppColors.primaryPurple,
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Text(
+                                    type.localizedName(localeCode),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w600,
+                                      color: AppColors.textDarkNavy,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _shopNameController,
-                  enabled: !_isCreating,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    labelText: l10n.shopNameLabel,
-                    hintText: l10n.shopNameHint,
-                    prefixIcon: const Icon(Icons.storefront_outlined),
+                      );
+                    },
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return l10n.shopNameValidation;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _addressController,
-                  enabled: !_isCreating,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    labelText: l10n.shopAddressLabel,
-                    hintText: l10n.shopAddressHint,
-                    prefixIcon: const Icon(Icons.location_on_outlined),
-                  ),
-                ),
-                if (_errorMessage != null) ...[
-                  const SizedBox(height: 16),
+
+                  const SizedBox(height: AppSpacing.xl),
+
+                  // Shop Details Card
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpacing.xl),
                     decoration: BoxDecoration(
-                      color: AppColors.criticalRedBg,
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.surfaceWhite,
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
+                      border: Border.all(color: AppColors.borderLight),
+                      boxShadow: AppShadows.card,
                     ),
-                    child: Text(
-                      _errorMessage!,
-                      style: const TextStyle(color: AppColors.criticalRed),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Optional Shop Logo Picker Card
+                        InkWell(
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(l10n.comingSoonMilestone),
+                              ),
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          child: Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: AppColors.backgroundWhite,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.md),
+                              border: Border.all(color: AppColors.borderLight),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceLightPurple,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.sm),
+                                  ),
+                                  child: Icon(
+                                    _selectedType.icon,
+                                    color: AppColors.primaryPurple,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.optionalShopLogo,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13.5,
+                                          color: AppColors.textDarkNavy,
+                                        ),
+                                      ),
+                                      Text(
+                                        l10n.uploadLogoHint,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.add_photo_alternate_outlined,
+                                  color: AppColors.primaryPurple,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        CustomTextField(
+                          controller: _shopNameController,
+                          enabled: !_isCreating,
+                          labelText: l10n.shopNameLabel,
+                          hintText: l10n.shopNameHint,
+                          prefixIcon: Icons.storefront_outlined,
+                          textCapitalization: TextCapitalization.words,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return l10n.shopNameValidation;
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        CustomTextField(
+                          controller: _addressController,
+                          enabled: !_isCreating,
+                          labelText: l10n.shopAddressLabel,
+                          hintText: l10n.shopAddressHint,
+                          prefixIcon: Icons.location_on_outlined,
+                          textCapitalization: TextCapitalization.words,
+                        ),
+                      ],
                     ),
+                  ),
+
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: AppColors.criticalRedBg,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                      child: Text(
+                        _errorMessage!,
+                        style: const TextStyle(color: AppColors.criticalRed),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.xxl),
+                  PrimaryButton(
+                    label: l10n.createShopButton,
+                    isLoading: _isCreating,
+                    onPressed: _isCreating ? null : _createShop,
                   ),
                 ],
-                const SizedBox(height: 28),
-                ElevatedButton(
-                  onPressed: _isCreating ? null : _createShop,
-                  child: _isCreating
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(l10n.createShopButton),
-                ),
-              ],
+              ),
             ),
           ),
         ),

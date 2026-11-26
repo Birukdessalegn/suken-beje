@@ -1,16 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suken_beje/config/firebase/firebase_config.dart';
 import 'package:suken_beje/config/localization/locale_provider.dart';
-import 'package:suken_beje/core/constants/app_constants.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
+import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/ethiopian_phone_utils.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
+import 'package:suken_beje/shared/widgets/app_buttons.dart';
+import 'package:suken_beje/shared/widgets/app_text_fields.dart';
+import 'package:suken_beje/shared/widgets/responsive_container.dart';
+import 'package:suken_beje/shared/widgets/shop_illustration.dart';
 import 'package:suken_beje/shared/widgets/suken_logo.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -116,6 +120,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  void _showDevFirebaseInfo() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Development Firebase Status'),
+        content: Text(
+          'Firebase is not configured for this build.\n\n'
+          'Run `flutterfire configure` and ensure `DefaultFirebaseOptions.currentPlatform` '
+          'is passed to `Firebase.initializeApp()`.'
+          '${FirebaseConfig.initializationError != null ? '\n\nDetails: ${FirebaseConfig.initializationError}' : ''}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -123,216 +148,274 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final isBusy = _isPhoneLoading || _isGoogleLoading;
 
     return Scaffold(
+      backgroundColor: AppColors.backgroundWhite,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Top language toggle
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: SegmentedButton<AppLocale>(
-                    segments: const [
-                      ButtonSegment(
-                        value: AppLocale.english,
-                        label: Text('EN'),
-                      ),
-                      ButtonSegment(
-                        value: AppLocale.amharic,
-                        label: Text('አማ'),
-                      ),
-                    ],
-                    selected: {AppLocale.fromCode(currentLocale.languageCode)},
-                    onSelectionChanged: (selection) {
-                      ref
-                          .read(localeProvider.notifier)
-                          .setLocale(selection.first);
-                    },
-                    style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.lg,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - (AppSpacing.lg * 2),
                 ),
-                const SizedBox(height: 20),
-
-                // Brand header
-                const Center(child: SukenLogo(size: 72)),
-                const SizedBox(height: 16),
-                Text(
-                  '${l10n.appNameAmharic} • Suken Beje',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.primaryPurple,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  l10n.signInTitle,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.signInSubtitle,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-
-                if (!FirebaseConfig.isInitialized) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.warningOrangeBg,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                child: ResponsiveContainer(
+                  maxWidth: 460,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          color: AppColors.warningOrange,
-                        ),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Firebase is not yet configured for this build. Run `flutterfire configure` and add your Firebase config files to enable live authentication.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textDarkNavy,
+                        // Top Brand & Language Selector Row
+                        Row(
+                          children: [
+                            const SukenLogo(size: 46),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${l10n.appNameAmharic} • Suken Beje',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textDarkNavy,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.appTagline,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                            const SizedBox(width: AppSpacing.sm),
+                            SegmentedButton<AppLocale>(
+                              showSelectedIcon: false,
+                              segments: const [
+                                ButtonSegment(
+                                  value: AppLocale.english,
+                                  label: Text(
+                                    'EN',
+                                    maxLines: 1,
+                                    style: TextStyle(fontSize: 12.5),
+                                  ),
+                                ),
+                                ButtonSegment(
+                                  value: AppLocale.amharic,
+                                  label: Text(
+                                    'አማ',
+                                    maxLines: 1,
+                                    style: TextStyle(fontSize: 12.5),
+                                  ),
+                                ),
+                              ],
+                              selected: {
+                                AppLocale.fromCode(currentLocale.languageCode),
+                              },
+                              onSelectionChanged: (selection) {
+                                ref
+                                    .read(localeProvider.notifier)
+                                    .setLocale(selection.first);
+                              },
+                              style: const ButtonStyle(
+                                visualDensity: VisualDensity.compact,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: AppSpacing.xl),
+
+                        // Subtle Shop Illustration
+                        const Center(child: ShopIllustration(height: 98)),
+
+                        const SizedBox(height: AppSpacing.lg),
+
+                        // Main Auth Card
+                        Container(
+                          padding: const EdgeInsets.all(AppSpacing.xxl),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceWhite,
+                            borderRadius: BorderRadius.circular(AppRadius.xl),
+                            border: Border.all(color: AppColors.borderLight),
+                            boxShadow: AppShadows.card,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                l10n.welcomeBackTitle,
+                                style: Theme.of(context).textTheme.headlineMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.signInTitle,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                              if (_errorMessage != null) ...[
+                                const SizedBox(height: AppSpacing.lg),
+                                Container(
+                                  padding: const EdgeInsets.all(AppSpacing.md),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.criticalRedBg,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.md),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.error_outline_rounded,
+                                        color: AppColors.criticalRed,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Expanded(
+                                        child: Text(
+                                          _errorMessage!,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            color: AppColors.criticalRed,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.xl),
+                              PhoneNumberField(
+                                controller: _phoneController,
+                                enabled: !isBusy,
+                                labelText: l10n.phoneNumberLabel,
+                                hintText: l10n.phoneNumberHint,
+                                validator: (value) {
+                                  if (value == null || value.trim().isEmpty) {
+                                    return l10n.phoneValidationEmpty;
+                                  }
+                                  if (!EthiopianPhoneUtils.isValid(value)) {
+                                    return l10n.phoneValidationInvalid;
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              PrimaryButton(
+                                label: l10n.sendOtpButton,
+                                isLoading: _isPhoneLoading,
+                                onPressed: isBusy ? null : _sendOtp,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              Row(
+                                children: [
+                                  const Expanded(
+                                    child: Divider(color: AppColors.borderLight),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.md,
+                                    ),
+                                    child: Text(
+                                      l10n.orDivider,
+                                      style: const TextStyle(
+                                        color: AppColors.textMuted,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  const Expanded(
+                                    child: Divider(color: AppColors.borderLight),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              SecondaryButton(
+                                label: l10n.continueWithGoogle,
+                                isLoading: _isGoogleLoading,
+                                leading: const Icon(
+                                  Icons.g_mobiledata_rounded,
+                                  size: 26,
+                                  color: AppColors.textDarkNavy,
+                                ),
+                                onPressed: isBusy ? null : _signInWithGoogle,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              Text(
+                                l10n.newHereHint,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(color: AppColors.textMuted),
+                              ),
+                            ],
                           ),
                         ),
+
+                        // Compact, non-intrusive debug-only Firebase indicator
+                        if (kDebugMode && !FirebaseConfig.isInitialized) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Center(
+                            child: InkWell(
+                              onTap: _showDevFirebaseInfo,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.pill),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.md,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.warningOrangeBg,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.pill),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.developer_mode_rounded,
+                                      size: 14,
+                                      color: AppColors.warningOrange,
+                                    ),
+                                    SizedBox(width: 6),
+                                    Text(
+                                      'Dev: Firebase not configured',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textDarkNavy,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ] else
+                          const SizedBox(height: AppSpacing.md),
                       ],
                     ),
                   ),
-                ],
-
-                if (_errorMessage != null) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.criticalRedBg,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.error_outline_rounded,
-                          color: AppColors.criticalRed,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            _errorMessage!,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.criticalRed,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _phoneController,
-                  enabled: !isBusy,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[\d\s\+]')),
-                  ],
-                  decoration: InputDecoration(
-                    labelText: l10n.phoneNumberLabel,
-                    hintText: l10n.phoneNumberHint,
-                    prefixIcon: Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          right: BorderSide(color: AppColors.borderLight),
-                        ),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '🇪🇹 ${AppConstants.ethiopiaCountryCode}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDarkNavy,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return l10n.phoneValidationEmpty;
-                    }
-                    if (!EthiopianPhoneUtils.isValid(value)) {
-                      return l10n.phoneValidationInvalid;
-                    }
-                    return null;
-                  },
                 ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: isBusy ? null : _sendOtp,
-                  child: _isPhoneLoading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(l10n.sendOtpButton),
-                ),
-
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    const Expanded(child: Divider(color: AppColors.borderLight)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: Text(
-                        l10n.orDivider,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                    const Expanded(child: Divider(color: AppColors.borderLight)),
-                  ],
-                ),
-                const SizedBox(height: 24),
-
-                OutlinedButton.icon(
-                  onPressed: isBusy ? null : _signInWithGoogle,
-                  icon: _isGoogleLoading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2.2),
-                        )
-                      : const Icon(Icons.g_mobiledata_rounded, size: 28),
-                  label: Text(l10n.continueWithGoogle),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

@@ -4,8 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:suken_beje/config/localization/locale_provider.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
+import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
+import 'package:suken_beje/shared/widgets/app_buttons.dart';
+import 'package:suken_beje/shared/widgets/app_text_fields.dart';
+import 'package:suken_beje/shared/widgets/responsive_container.dart';
+import 'package:suken_beje/shared/widgets/suken_logo.dart';
 
 class OwnerProfileScreen extends ConsumerStatefulWidget {
   const OwnerProfileScreen({super.key});
@@ -64,68 +69,93 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 16),
-                LinearProgressIndicator(
-                  value: 0.5,
-                  backgroundColor: AppColors.surfaceLightPurple,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                const SizedBox(height: 32),
-                Text(
-                  l10n.onboardingProfileTitle,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.onboardingProfileSubtitle,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 28),
-                TextFormField(
-                  controller: _nameController,
-                  enabled: !_isSaving,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    labelText: l10n.fullNameLabel,
-                    hintText: l10n.fullNameHint,
-                    prefixIcon: const Icon(Icons.person_outline_rounded),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xxl),
+          child: ResponsiveContainer(
+            maxWidth: 480,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: AppSpacing.sm),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    child: const LinearProgressIndicator(
+                      value: 0.5,
+                      minHeight: 6,
+                      backgroundColor: AppColors.surfaceLightPurple,
+                    ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().length < 2) {
-                      return l10n.fullNameValidation;
-                    }
-                    return null;
-                  },
-                ),
-                if (_errorMessage != null) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    _errorMessage!,
-                    style: const TextStyle(color: AppColors.criticalRed),
+                  const SizedBox(height: AppSpacing.xxxl),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.xxl),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceWhite,
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
+                      border: Border.all(color: AppColors.borderLight),
+                      boxShadow: AppShadows.card,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: SukenLogo(size: 52),
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        Text(
+                          l10n.onboardingProfileTitle,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          l10n.onboardingProfileSubtitle,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.xxl),
+                        CustomTextField(
+                          controller: _nameController,
+                          enabled: !_isSaving,
+                          labelText: l10n.fullNameLabel,
+                          hintText: l10n.fullNameHint,
+                          prefixIcon: Icons.person_outline_rounded,
+                          textCapitalization: TextCapitalization.words,
+                          validator: (value) {
+                            if (value == null || value.trim().length < 2) {
+                              return l10n.fullNameValidation;
+                            }
+                            return null;
+                          },
+                        ),
+                        if (_errorMessage != null) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: AppColors.criticalRedBg,
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                            ),
+                            child: Text(
+                              _errorMessage!,
+                              style: const TextStyle(
+                                color: AppColors.criticalRed,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.xxl),
+                        PrimaryButton(
+                          label: l10n.continueButton,
+                          isLoading: _isSaving,
+                          onPressed: _isSaving ? null : _saveProfile,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-                const Spacer(),
-                ElevatedButton(
-                  onPressed: _isSaving ? null : _saveProfile,
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(l10n.continueButton),
-                ),
-              ],
+              ),
             ),
           ),
         ),
