@@ -1,0 +1,116 @@
+{
+  "@@locale": "en",
+  "appName": "Suken Beje",
+  "appNameAmharic": "ሱቄን በእጄ",
+  "appTagline": "My Shop. In My Hand.",
+  "welcomeBack": "Welcome back",
+  "signInTitle": "Sign in to manage your shop",
+  "signInSubtitle": "Enter your Ethiopian phone number or continue with Google",
+  "phoneNumberLabel": "Phone Number",
+  "phoneNumberHint": "911 234 567",
+  "phoneValidationEmpty": "Please enter your phone number",
+  "phoneValidationInvalid": "Enter a valid Ethiopian phone number (9XXXXXXXX or 7XXXXXXXX)",
+  "sendOtpButton": "Send Verification Code",
+  "orDivider": "OR",
+  "continueWithGoogle": "Continue with Google",
+  "otpTitle": "Verify Phone Number",
+  "otpSubtitle": "Enter the 6-digit code sent to {phone}",
+  "@otpSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyOtpButton": "Verify & Continue",
+  "resendOtpButton": "Resend Code",
+  "resendOtpCountdown": "Resend code in {seconds}s",
+  "@resendOtpCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "otpInvalid": "Please enter the 6-digit verification code",
+  "onboardingProfileTitle": "Tell us about yourself",
+  "onboardingProfileSubtitle": "Let's set up your owner profile to get started",
+  "fullNameLabel": "Full Name",
+  "fullNameHint": "e.g. Abebe Kebede",
+  "fullNameValidation": "Please enter your full name (at least 2 characters)",
+  "continueButton": "Continue",
+  "onboardingShopTitle": "Tell us about your shop",
+  "onboardingShopSubtitle": "Select your business type to customize categories, units, and dashboard",
+  "shopNameLabel": "Shop Name",
+  "shopNameHint": "e.g. Abebe Cosmetics & Beauty",
+  "shopNameValidation": "Please enter your shop name",
+  "shopAddressLabel": "Shop Address (Optional)",
+  "shopAddressHint": "e.g. Bole Medhanialem, Addis Ababa",
+  "createShopButton": "Create My Shop",
+  "shopTypeCosmetics": "Cosmetics",
+  "shopTypeClothing": "Clothing",
+  "shopTypeGrocery": "Grocery",
+  "shopTypeElectronics": "Electronics",
+  "shopTypeHardware": "Hardware",
+  "shopTypePharmacy": "Pharmacy",
+  "shopTypeFurniture": "Furniture",
+  "shopTypeOther": "Other",
+  "helloGreeting": "Hello, {name}",
+  "@helloGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleDataBanner": "Sample Data Mode — Connect inventory & sales in upcoming milestones",
+  "todaysSales": "Today's Sales",
+  "netProfit": "Net Profit",
+  "productsSold": "Products Sold",
+  "stockValue": "Stock Value",
+  "weeklySalesTrend": "Weekly Sales Trend",
+  "lowStockAlertTitle": "Low Stock Alert",
+  "lowStockAlertSubtitle": "{count} products are running low on stock",
+  "@lowStockAlertSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bestSellingProducts": "Best-Selling Products",
+  "recentTransactions": "Recent Transactions",
+  "quickActions": "Quick Actions",
+  "newSale": "New Sale",
+  "addProduct": "Add Product",
+  "reports": "Reports",
+  "navHome": "Home",
+  "navInventory": "Inventory",
+  "navSales": "Sales",
+  "navTeam": "Team",
+  "navMore": "More",
+  "switchShop": "Switch Shop",
+  "addNewShop": "Add New Shop",
+  "signOut": "Sign Out",
+  "language": "Language",
+  "english": "English",
+  "amharic": "አማርኛ (Amharic)",
+  "comingSoonMilestone": "Coming in next milestone",
+  "retry": "Retry",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "linkAccountTitle": "Account Linking",
+  "linkGoogleAccount": "Link Google Account",
+  "linkPhoneAccount": "Link Phone Number",
+  "linkedStatus": "Linked",
+  "notLinkedStatus": "Not linked",
+  "currencyEtb": "ETB",
+  "welcomeBackTitle": "Welcome Back!",
+  "changePhoneNumber": "Change phone number",
+  "viewDetails": "View Details",
+  "viewReports": "View Reports",
+  "optionalShopLogo": "Shop Logo (Optional)",
+  "uploadLogoHint": "Tap to add your shop logo",
+  "thisWeek": "This Week",
+  "lastWeek": "Last Week",
+  "newHereHint": "New to Suken Beje? Your shop account is created automatically after verification."
+}

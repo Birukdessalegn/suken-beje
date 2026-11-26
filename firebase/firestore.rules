@@ -1,0 +1,690 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {uid} (matches Firebase Auth UID)
+    // Fields:
+    //   - uid: string (optional, immutable, must match {uid} if present)
+    //   - fullName: string (required, 1..100 chars)
+    //   - phoneNumber: string|null (optional, 7..20 chars)
+    //   - email: string|null (optional, valid email, <= 254 chars)
+    //   - activeShopId: string|null (optional, 1..128 chars)
+    //   - preferredLocale: string|null (optional, in ['en', 'am'])
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: shops
+    // Document ID: {shopId}
+    // Fields:
+    //   - name: string (required, 1..100 chars)
+    //   - shopType: string (required, in ['cosmetics', 'clothing', 'grocery', 'electronics', 'hardware', 'pharmacy', 'furniture', 'other'])
+    //   - address: string|null (optional, 0..250 chars)
+    //   - ownerId: string (required, immutable, must equal request.auth.uid on create)
+    //   - settings: map|null (optional, <= 30 keys)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/members
+    // Document ID: {uid}
+    // Fields:
+    //   - uid: string (required, immutable, must match {uid})
+    //   - role: string (required, in ['owner', 'sales_person', 'inventory_manager'])
+    //   - isActive: bool (required)
+    //   - invitedBy: string|null (optional, immutable, 1..128 chars)
+    //   - joinedAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/categories
+    // Document ID: {categoryId}
+    // Fields:
+    //   - name: string (required, 1..80 chars)
+    //   - description: string|null (optional, 0..300 chars)
+    //   - sortOrder: int|null (optional, >= 0)
+    //   - isActive: bool|null (optional)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/products
+    // Document ID: {productId}
+    // Fields:
+    //   - name: string (required, 1..150 chars)
+    //   - sku: string|null (optional, 0..64 chars)
+    //   - barcode: string|null (optional, 0..64 chars)
+    //   - categoryId: string|null (optional, 1..128 chars)
+    //   - unit: string (required, 1..30 chars)
+    //   - sellingPrice: number (required, >= 0)
+    //   - costPrice: number|null (optional, >= 0; note: in Milestone 1/2 costPrice is on product doc; move to a restricted subcollection in future if strict field hiding from sales_person is required)
+    //   - stockQuantity: number (required, >= 0)
+    //   - lowStockThreshold: number|null (optional, >= 0)
+    //   - attributes: map|null (optional, <= 20 keys)
+    //   - isActive: bool (required)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/sales
+    // Document ID: {saleId}
+    // Fields:
+    //   - receiptNumber: string|null (optional, 1..64 chars)
+    //   - items: list (required, 1..100 items)
+    //   - totalAmount: number (required, >= 0)
+    //   - discountAmount: number|null (optional, >= 0)
+    //   - paymentMethod: string (required, in ['cash', 'telebirr', 'cbe_birr', 'bank_transfer', 'credit', 'other'])
+    //   - customerName: string|null (optional, 0..100 chars)
+    //   - notes: string|null (optional, 0..500 chars)
+    //   - soldBy: string (required, immutable, == request.auth.uid on create)
+    //   - status: string (required, in ['completed', 'voided', 'refunded'])
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/expenses
+    // Document ID: {expenseId}
+    // Fields:
+    //   - title: string (required, 1..150 chars)
+    //   - category: string (required, 1..80 chars)
+    //   - amount: number (required, > 0)
+    //   - notes: string|null (optional, 0..500 chars)
+    //   - incurredAt: timestamp (required)
+    //   - recordedBy: string (required, immutable, == request.auth.uid on create)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/suppliers
+    // Document ID: {supplierId}
+    // Fields:
+    //   - name: string (required, 1..150 chars)
+    //   - phoneNumber: string|null (optional, 7..20 chars)
+    //   - email: string|null (optional, valid email, <= 254 chars)
+    //   - address: string|null (optional, 0..250 chars)
+    //   - notes: string|null (optional, 0..500 chars)
+    //   - isActive: bool (required)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/purchases
+    // Document ID: {purchaseId}
+    // Fields:
+    //   - supplierId: string|null (optional, 1..128 chars)
+    //   - items: list (required, 1..100 items)
+    //   - totalAmount: number (required, >= 0)
+    //   - notes: string|null (optional, 0..500 chars)
+    //   - purchasedBy: string (required, immutable, == request.auth.uid on create)
+    //   - purchasedAt: timestamp (required)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/invitations
+    // Document ID: {invitationId}
+    // Fields:
+    //   - email: string|null (optional, valid email, <= 254 chars)
+    //   - phoneNumber: string|null (optional, 7..20 chars)
+    //   - role: string (required, in ['owner', 'sales_person', 'inventory_manager'])
+    //   - status: string (required, in ['pending', 'accepted', 'revoked', 'expired'])
+    //   - invitedBy: string (required, immutable, == request.auth.uid on create)
+    //   - expiresAt: timestamp (required)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Subcollection: shops/{shopId}/stock_movements
+    // Document ID: {movementId}
+    // Fields:
+    //   - productId: string (required, 1..128 chars)
+    //   - type: string (required, in ['sale', 'purchase', 'adjustment', 'return', 'initial'])
+    //   - quantityDelta: number (required, != 0)
+    //   - referenceId: string|null (optional, 1..128 chars)
+    //   - notes: string|null (optional, 0..300 chars)
+    //   - performedBy: string (required, immutable, == request.auth.uid on create)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // Subcollection: shops/{shopId}/audit_logs
+    // Document ID: {logId}
+    // Fields:
+    //   - action: string (required, 1..100 chars)
+    //   - entityType: string (required, 1..64 chars)
+    //   - entityId: string (required, 1..128 chars)
+    //   - actorId: string (required, immutable, == request.auth.uid on create)
+    //   - details: map|null (optional, <= 30 keys)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+          request.resource.data[field].size() >= minLen &&
+          request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalEmail(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        isValidEmail(request.resource.data[field]);
+    }
+
+    function isValidOptionalPhone(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+          request.resource.data[field].size() >= 7 &&
+          request.resource.data[field].size() <= 20);
+    }
+
+    function isNonNegativeNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isPositiveNumber(val) {
+      return (val is int || val is float) && val > 0;
+    }
+
+    function isValidOptionalNonNegativeNumber(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        isNonNegativeNumber(request.resource.data[field]);
+    }
+
+    function isValidOptionalMap(field, maxKeys) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is map && request.resource.data[field].size() <= maxKeys);
+    }
+
+    function isValidList(list, minSize, maxSize) {
+      return list is list && list.size() >= minSize && list.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Multi-Tenant Shop Membership & RBAC Helpers
+    // ===============================================================
+
+    function shopPath(shopId) {
+      return /databases/$(database)/documents/shops/$(shopId);
+    }
+
+    function memberPath(shopId, uid) {
+      return /databases/$(database)/documents/shops/$(shopId)/members/$(uid);
+    }
+
+    function isActiveMember(shopId) {
+      return isAuthenticated() &&
+        exists(memberPath(shopId, request.auth.uid)) &&
+        get(memberPath(shopId, request.auth.uid)).data.isActive == true;
+    }
+
+    function getMemberRole(shopId) {
+      return get(memberPath(shopId, request.auth.uid)).data.role;
+    }
+
+    function hasShopRole(shopId, roles) {
+      return isActiveMember(shopId) && getMemberRole(shopId) in roles;
+    }
+
+    function isShopOwner(shopId) {
+      return hasShopRole(shopId, ['owner']);
+    }
+
+    // Supports atomic WriteBatch shop onboarding (shop + owner member + default categories).
+    function isShopOwnerAfter(shopId) {
+      return isAuthenticated() &&
+        existsAfter(shopPath(shopId)) &&
+        getAfter(shopPath(shopId)).data.ownerId == request.auth.uid &&
+        existsAfter(memberPath(shopId, request.auth.uid)) &&
+        getAfter(memberPath(shopId, request.auth.uid)).data.isActive == true &&
+        getAfter(memberPath(shopId, request.auth.uid)).data.role == 'owner';
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid', 'fullName', 'phoneNumber', 'email',
+          'activeShopId', 'preferredLocale', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['fullName', 'createdAt', 'updatedAt']) &&
+        (!('uid' in data) || (data.uid is string && data.uid == uid)) &&
+        validStringLength('fullName', 1, 100) &&
+        isValidOptionalPhone('phoneNumber') &&
+        isValidOptionalEmail('email') &&
+        isValidOptionalString('activeShopId', 1, 128) &&
+        (!('preferredLocale' in data) || data.preferredLocale == null || data.preferredLocale in ['en', 'am']) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidShop(data) {
+      return hasOnlyAllowedFields([
+          'name', 'shopType', 'address', 'ownerId',
+          'settings', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['name', 'shopType', 'ownerId', 'createdAt', 'updatedAt']) &&
+        validStringLength('name', 1, 100) &&
+        data.shopType in [
+          'cosmetics', 'clothing', 'grocery', 'electronics',
+          'hardware', 'pharmacy', 'furniture', 'other'
+        ] &&
+        isValidOptionalString('address', 0, 250) &&
+        validStringLength('ownerId', 1, 128) &&
+        isValidOptionalMap('settings', 30) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid', 'role', 'isActive', 'invitedBy', 'joinedAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['uid', 'role', 'isActive', 'joinedAt', 'updatedAt']) &&
+        data.uid is string && data.uid == uid &&
+        data.role in ['owner', 'sales_person', 'inventory_manager'] &&
+        data.isActive is bool &&
+        isValidOptionalString('invitedBy', 1, 128) &&
+        data.joinedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return hasOnlyAllowedFields([
+          'name', 'description', 'sortOrder', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['name', 'createdAt', 'updatedAt']) &&
+        validStringLength('name', 1, 80) &&
+        isValidOptionalString('description', 0, 300) &&
+        (!('sortOrder' in data) || data.sortOrder == null || (data.sortOrder is int && data.sortOrder >= 0)) &&
+        (!('isActive' in data) || data.isActive == null || data.isActive is bool) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return hasOnlyAllowedFields([
+          'name', 'sku', 'barcode', 'categoryId', 'unit',
+          'sellingPrice', 'costPrice', 'stockQuantity', 'lowStockThreshold',
+          'attributes', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'name', 'unit', 'sellingPrice', 'stockQuantity',
+          'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        validStringLength('name', 1, 150) &&
+        isValidOptionalString('sku', 0, 64) &&
+        isValidOptionalString('barcode', 0, 64) &&
+        isValidOptionalString('categoryId', 1, 128) &&
+        validStringLength('unit', 1, 30) &&
+        isNonNegativeNumber(data.sellingPrice) &&
+        isValidOptionalNonNegativeNumber('costPrice') &&
+        isNonNegativeNumber(data.stockQuantity) &&
+        isValidOptionalNonNegativeNumber('lowStockThreshold') &&
+        isValidOptionalMap('attributes', 20) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSale(data) {
+      return hasOnlyAllowedFields([
+          'receiptNumber', 'items', 'totalAmount', 'discountAmount',
+          'paymentMethod', 'customerName', 'notes', 'soldBy',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'items', 'totalAmount', 'paymentMethod', 'soldBy',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalString('receiptNumber', 1, 64) &&
+        isValidList(data.items, 1, 100) &&
+        isNonNegativeNumber(data.totalAmount) &&
+        isValidOptionalNonNegativeNumber('discountAmount') &&
+        data.paymentMethod in ['cash', 'telebirr', 'cbe_birr', 'bank_transfer', 'credit', 'other'] &&
+        isValidOptionalString('customerName', 0, 100) &&
+        isValidOptionalString('notes', 0, 500) &&
+        validStringLength('soldBy', 1, 128) &&
+        data.status in ['completed', 'voided', 'refunded'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidExpense(data) {
+      return hasOnlyAllowedFields([
+          'title', 'category', 'amount', 'notes',
+          'incurredAt', 'recordedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'title', 'category', 'amount', 'incurredAt',
+          'recordedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        validStringLength('title', 1, 150) &&
+        validStringLength('category', 1, 80) &&
+        isPositiveNumber(data.amount) &&
+        isValidOptionalString('notes', 0, 500) &&
+        data.incurredAt is timestamp &&
+        validStringLength('recordedBy', 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSupplier(data) {
+      return hasOnlyAllowedFields([
+          'name', 'phoneNumber', 'email', 'address',
+          'notes', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['name', 'isActive', 'createdAt', 'updatedAt']) &&
+        validStringLength('name', 1, 150) &&
+        isValidOptionalPhone('phoneNumber') &&
+        isValidOptionalEmail('email') &&
+        isValidOptionalString('address', 0, 250) &&
+        isValidOptionalString('notes', 0, 500) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPurchase(data) {
+      return hasOnlyAllowedFields([
+          'supplierId', 'items', 'totalAmount', 'notes',
+          'purchasedBy', 'purchasedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'items', 'totalAmount', 'purchasedBy',
+          'purchasedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalString('supplierId', 1, 128) &&
+        isValidList(data.items, 1, 100) &&
+        isNonNegativeNumber(data.totalAmount) &&
+        isValidOptionalString('notes', 0, 500) &&
+        validStringLength('purchasedBy', 1, 128) &&
+        data.purchasedAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInvitation(data) {
+      return hasOnlyAllowedFields([
+          'email', 'phoneNumber', 'role', 'status',
+          'invitedBy', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'role', 'status', 'invitedBy', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalEmail('email') &&
+        isValidOptionalPhone('phoneNumber') &&
+        (('email' in data && data.email != null) || ('phoneNumber' in data && data.phoneNumber != null)) &&
+        data.role in ['owner', 'sales_person', 'inventory_manager'] &&
+        data.status in ['pending', 'accepted', 'revoked', 'expired'] &&
+        validStringLength('invitedBy', 1, 128) &&
+        data.expiresAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStockMovement(data) {
+      return hasOnlyAllowedFields([
+          'productId', 'type', 'quantityDelta', 'referenceId',
+          'notes', 'performedBy', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'productId', 'type', 'quantityDelta', 'performedBy', 'createdAt'
+        ]) &&
+        validStringLength('productId', 1, 128) &&
+        data.type in ['sale', 'purchase', 'adjustment', 'return', 'initial'] &&
+        (data.quantityDelta is int || data.quantityDelta is float) &&
+        data.quantityDelta != 0 &&
+        isValidOptionalString('referenceId', 1, 128) &&
+        isValidOptionalString('notes', 0, 300) &&
+        validStringLength('performedBy', 1, 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return hasOnlyAllowedFields([
+          'action', 'entityType', 'entityId', 'actorId', 'details', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'action', 'entityType', 'entityId', 'actorId', 'createdAt'
+        ]) &&
+        validStringLength('action', 1, 100) &&
+        validStringLength('entityType', 1, 64) &&
+        validStringLength('entityId', 1, 128) &&
+        validStringLength('actorId', 1, 128) &&
+        isValidOptionalMap('details', 30) &&
+        data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Users: strict PII protection — only the user can read/write their own profile.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidUser(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        isValidUser(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']);
+      allow delete: if false;
+    }
+
+    // Shops: multi-tenant root document.
+    match /shops/{shopId} {
+      allow read: if isActiveMember(shopId);
+      allow create: if isAuthenticated() &&
+        request.resource.data.ownerId == request.auth.uid &&
+        isValidShop(request.resource.data);
+      allow update: if isShopOwner(shopId) &&
+        resource.data.ownerId == request.auth.uid &&
+        isValidShop(request.resource.data) &&
+        areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isShopOwner(shopId) &&
+        resource.data.ownerId == request.auth.uid;
+
+      // Members: shop membership and role assignment.
+      match /members/{uid} {
+        allow read: if isActiveMember(shopId) || isOwner(uid);
+
+        // First owner bootstrap OR existing shop owner adding a member.
+        allow create: if isValidMember(request.resource.data, uid) && (
+          (isOwner(uid) &&
+            request.resource.data.role == 'owner' &&
+            request.resource.data.isActive == true &&
+            existsAfter(shopPath(shopId)) &&
+            getAfter(shopPath(shopId)).data.ownerId == request.auth.uid) ||
+          isShopOwner(shopId)
+        );
+
+        // Only owner can update/deactivate members; primary shop owner cannot be demoted/deactivated.
+        allow update: if isShopOwner(shopId) &&
+          isValidMember(request.resource.data, uid) &&
+          areImmutableFieldsUnchanged(['uid', 'invitedBy', 'joinedAt']) &&
+          (uid != get(shopPath(shopId)).data.ownerId ||
+            (request.resource.data.role == 'owner' && request.resource.data.isActive == true));
+
+        // Only owner can remove members, and cannot remove the primary shop owner.
+        allow delete: if isShopOwner(shopId) &&
+          uid != get(shopPath(shopId)).data.ownerId;
+      }
+
+      // Categories: readable by active members; writable by owner & inventory_manager (plus onboarding batch).
+      match /categories/{categoryId} {
+        allow read: if isActiveMember(shopId);
+        allow create: if (hasShopRole(shopId, ['owner', 'inventory_manager']) || isShopOwnerAfter(shopId)) &&
+          isValidCategory(request.resource.data);
+        allow update: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
+          isValidCategory(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if hasShopRole(shopId, ['owner', 'inventory_manager']);
+      }
+
+      // Products: readable by active members; writable only by owner & inventory_manager.
+      match /products/{productId} {
+        allow read: if isActiveMember(shopId);
+        allow create: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
+          isValidProduct(request.resource.data);
+        allow update: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
+          isValidProduct(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if hasShopRole(shopId, ['owner', 'inventory_manager']);
+      }
+
+      // Sales: owner reads all; sales_person reads own sales. Creatable by owner & sales_person.
+      match /sales/{saleId} {
+        allow read: if isShopOwner(shopId) ||
+          (hasShopRole(shopId, ['sales_person']) && resource.data.soldBy == request.auth.uid);
+        allow create: if hasShopRole(shopId, ['owner', 'sales_person']) &&
+          request.resource.data.soldBy == request.auth.uid &&
+          isValidSale(request.resource.data);
+        allow update: if isShopOwner(shopId) &&
+          isValidSale(request.resource.data) &&
+          areImmutableFieldsUnchanged(['soldBy', 'createdAt']);
+        allow delete: if false;
+      }
+
+      // Expenses: owner only.
+      match /expenses/{expenseId} {
+        allow read: if isShopOwner(shopId);
+        allow create: if isShopOwner(shopId) &&
+          request.resource.data.recordedBy == request.auth.uid &&
+          isValidExpense(request.resource.data);
+        allow update: if isShopOwner(shopId) &&
+          isValidExpense(request.resource.data) &&
+          areImmutableFieldsUnchanged(['recordedBy', 'createdAt']);
+        allow delete: if isShopOwner(shopId);
+      }
+
+      // Suppliers: owner and inventory_manager.
+      match /suppliers/{supplierId} {
+        allow read: if hasShopRole(shopId, ['owner', 'inventory_manager']);
+        allow create: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
+          isValidSupplier(request.resource.data);
+        allow update: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
+          isValidSupplier(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if hasShopRole(shopId, ['owner', 'inventory_manager']);
+      }
+
+      // Purchases: owner and inventory_manager.
+      match /purchases/{purchaseId} {
+        allow read: if hasShopRole(shopId, ['owner', 'inventory_manager']);
+        allow create: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
+          request.resource.data.purchasedBy == request.auth.uid &&
+          isValidPurchase(request.resource.data);
+        allow update: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
+          isValidPurchase(request.resource.data) &&
+          areImmutableFieldsUnchanged(['purchasedBy', 'createdAt']);
+        allow delete: if isShopOwner(shopId);
+      }
+
+      // Invitations: owner can create/update/delete; invitee (matching email/phone) and owner can read.
+      match /invitations/{invitationId} {
+        allow read: if isShopOwner(shopId) || (
+          isAuthenticated() && (
+            (resource.data.email != null &&
+              request.auth.token.email != null &&
+              resource.data.email == request.auth.token.email) ||
+            (resource.data.phoneNumber != null &&
+              request.auth.token.phone_number != null &&
+              resource.data.phoneNumber == request.auth.token.phone_number)
+          )
+        );
+        allow create: if isShopOwner(shopId) &&
+          request.resource.data.invitedBy == request.auth.uid &&
+          request.resource.data.status == 'pending' &&
+          isValidInvitation(request.resource.data);
+        allow update: if isShopOwner(shopId) &&
+          isValidInvitation(request.resource.data) &&
+          areImmutableFieldsUnchanged(['invitedBy', 'createdAt']);
+        allow delete: if isShopOwner(shopId);
+      }
+
+      // Stock movements: append-only ledger.
+      match /stock_movements/{movementId} {
+        allow read: if hasShopRole(shopId, ['owner', 'inventory_manager']);
+        allow create: if request.resource.data.performedBy == request.auth.uid &&
+          isValidStockMovement(request.resource.data) && (
+            hasShopRole(shopId, ['owner', 'inventory_manager']) ||
+            (hasShopRole(shopId, ['sales_person']) &&
+              request.resource.data.type == 'sale' &&
+              request.resource.data.quantityDelta < 0)
+          );
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // Audit logs: readable by owner only; append-only (immutable).
+      match /audit_logs/{logId} {
+        allow read: if isShopOwner(shopId);
+        allow create: if isActiveMember(shopId) &&
+          request.resource.data.actorId == request.auth.uid &&
+          isValidAuditLog(request.resource.data);
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // Default deny for all other paths.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

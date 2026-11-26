@@ -1,0 +1,589 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_am.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('am'),
+    Locale('en')
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Suken Beje'**
+  String get appName;
+
+  /// No description provided for @appNameAmharic.
+  ///
+  /// In en, this message translates to:
+  /// **'ሱቄን በእጄ'**
+  String get appNameAmharic;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'My Shop. In My Hand.'**
+  String get appTagline;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to manage your shop'**
+  String get signInTitle;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your Ethiopian phone number or continue with Google'**
+  String get signInSubtitle;
+
+  /// No description provided for @phoneNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumberLabel;
+
+  /// No description provided for @phoneNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'911 234 567'**
+  String get phoneNumberHint;
+
+  /// No description provided for @phoneValidationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your phone number'**
+  String get phoneValidationEmpty;
+
+  /// No description provided for @phoneValidationInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Ethiopian phone number (9XXXXXXXX or 7XXXXXXXX)'**
+  String get phoneValidationInvalid;
+
+  /// No description provided for @sendOtpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Verification Code'**
+  String get sendOtpButton;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get orDivider;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @otpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Phone Number'**
+  String get otpTitle;
+
+  /// No description provided for @otpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code sent to {phone}'**
+  String otpSubtitle(String phone);
+
+  /// No description provided for @verifyOtpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & Continue'**
+  String get verifyOtpButton;
+
+  /// No description provided for @resendOtpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Code'**
+  String get resendOtpButton;
+
+  /// No description provided for @resendOtpCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {seconds}s'**
+  String resendOtpCountdown(int seconds);
+
+  /// No description provided for @otpInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 6-digit verification code'**
+  String get otpInvalid;
+
+  /// No description provided for @onboardingProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about yourself'**
+  String get onboardingProfileTitle;
+
+  /// No description provided for @onboardingProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s set up your owner profile to get started'**
+  String get onboardingProfileSubtitle;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullNameLabel;
+
+  /// No description provided for @fullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Abebe Kebede'**
+  String get fullNameHint;
+
+  /// No description provided for @fullNameValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your full name (at least 2 characters)'**
+  String get fullNameValidation;
+
+  /// No description provided for @continueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueButton;
+
+  /// No description provided for @onboardingShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your shop'**
+  String get onboardingShopTitle;
+
+  /// No description provided for @onboardingShopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your business type to customize categories, units, and dashboard'**
+  String get onboardingShopSubtitle;
+
+  /// No description provided for @shopNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Name'**
+  String get shopNameLabel;
+
+  /// No description provided for @shopNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Abebe Cosmetics & Beauty'**
+  String get shopNameHint;
+
+  /// No description provided for @shopNameValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your shop name'**
+  String get shopNameValidation;
+
+  /// No description provided for @shopAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Address (Optional)'**
+  String get shopAddressLabel;
+
+  /// No description provided for @shopAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bole Medhanialem, Addis Ababa'**
+  String get shopAddressHint;
+
+  /// No description provided for @createShopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create My Shop'**
+  String get createShopButton;
+
+  /// No description provided for @shopTypeCosmetics.
+  ///
+  /// In en, this message translates to:
+  /// **'Cosmetics'**
+  String get shopTypeCosmetics;
+
+  /// No description provided for @shopTypeClothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothing'**
+  String get shopTypeClothing;
+
+  /// No description provided for @shopTypeGrocery.
+  ///
+  /// In en, this message translates to:
+  /// **'Grocery'**
+  String get shopTypeGrocery;
+
+  /// No description provided for @shopTypeElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get shopTypeElectronics;
+
+  /// No description provided for @shopTypeHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware'**
+  String get shopTypeHardware;
+
+  /// No description provided for @shopTypePharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get shopTypePharmacy;
+
+  /// No description provided for @shopTypeFurniture.
+  ///
+  /// In en, this message translates to:
+  /// **'Furniture'**
+  String get shopTypeFurniture;
+
+  /// No description provided for @shopTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get shopTypeOther;
+
+  /// No description provided for @helloGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String helloGreeting(String name);
+
+  /// No description provided for @sampleDataBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample Data Mode — Connect inventory & sales in upcoming milestones'**
+  String get sampleDataBanner;
+
+  /// No description provided for @todaysSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Sales'**
+  String get todaysSales;
+
+  /// No description provided for @netProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Profit'**
+  String get netProfit;
+
+  /// No description provided for @productsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Products Sold'**
+  String get productsSold;
+
+  /// No description provided for @stockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Value'**
+  String get stockValue;
+
+  /// No description provided for @weeklySalesTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Sales Trend'**
+  String get weeklySalesTrend;
+
+  /// No description provided for @lowStockAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Alert'**
+  String get lowStockAlertTitle;
+
+  /// No description provided for @lowStockAlertSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products are running low on stock'**
+  String lowStockAlertSubtitle(int count);
+
+  /// No description provided for @bestSellingProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Best-Selling Products'**
+  String get bestSellingProducts;
+
+  /// No description provided for @recentTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Transactions'**
+  String get recentTransactions;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get quickActions;
+
+  /// No description provided for @newSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New Sale'**
+  String get newSale;
+
+  /// No description provided for @addProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Product'**
+  String get addProduct;
+
+  /// No description provided for @reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reports;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get navInventory;
+
+  /// No description provided for @navSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get navSales;
+
+  /// No description provided for @navTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get navTeam;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @switchShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Shop'**
+  String get switchShop;
+
+  /// No description provided for @addNewShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Shop'**
+  String get addNewShop;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get signOut;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @amharic.
+  ///
+  /// In en, this message translates to:
+  /// **'አማርኛ (Amharic)'**
+  String get amharic;
+
+  /// No description provided for @comingSoonMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in next milestone'**
+  String get comingSoonMilestone;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @linkAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Linking'**
+  String get linkAccountTitle;
+
+  /// No description provided for @linkGoogleAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Google Account'**
+  String get linkGoogleAccount;
+
+  /// No description provided for @linkPhoneAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Phone Number'**
+  String get linkPhoneAccount;
+
+  /// No description provided for @linkedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get linkedStatus;
+
+  /// No description provided for @notLinkedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked'**
+  String get notLinkedStatus;
+
+  /// No description provided for @currencyEtb.
+  ///
+  /// In en, this message translates to:
+  /// **'ETB'**
+  String get currencyEtb;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['am', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'am':
+      return AppLocalizationsAm();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
+}

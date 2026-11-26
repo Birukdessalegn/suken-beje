@@ -1,0 +1,249 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Amharic (`am`).
+class AppLocalizationsAm extends AppLocalizations {
+  AppLocalizationsAm([String locale = 'am']) : super(locale);
+
+  @override
+  String get appName => 'ሱቄን በእጄ';
+
+  @override
+  String get appNameAmharic => 'ሱቄን በእጄ';
+
+  @override
+  String get appTagline => 'ሱቄ በእጄ ውስጥ።';
+
+  @override
+  String get welcomeBack => 'እንኳን ደህና መጡ';
+
+  @override
+  String get signInTitle => 'ሱቅዎን ለማስተዳደር ይግቡ';
+
+  @override
+  String get signInSubtitle => 'የኢትዮጵያ ስልክ ቁጥርዎን ያስገቡ ወይም በGoogle ይቀጥሉ';
+
+  @override
+  String get phoneNumberLabel => 'ስልክ ቁጥር';
+
+  @override
+  String get phoneNumberHint => '911 234 567';
+
+  @override
+  String get phoneValidationEmpty => 'እባክዎ ስልክ ቁጥርዎን ያስገቡ';
+
+  @override
+  String get phoneValidationInvalid =>
+      'ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ (9XXXXXXXX ወይም 7XXXXXXXX)';
+
+  @override
+  String get sendOtpButton => 'የማረጋገጫ ኮድ ላክ';
+
+  @override
+  String get orDivider => 'ወይም';
+
+  @override
+  String get continueWithGoogle => 'በGoogle ይቀጥሉ';
+
+  @override
+  String get otpTitle => 'ስልክ ቁጥር ያረጋግጡ';
+
+  @override
+  String otpSubtitle(String phone) {
+    return 'ወደ $phone የተላከውን ባለ 6 አሃዝ ኮድ ያስገቡ';
+  }
+
+  @override
+  String get verifyOtpButton => 'አረጋግጥና ቀጥል';
+
+  @override
+  String get resendOtpButton => 'ኮዱን እንደገና ላክ';
+
+  @override
+  String resendOtpCountdown(int seconds) {
+    return 'ኮዱን በ $seconds ሰከንድ ውስጥ እንደገና ይላኩ';
+  }
+
+  @override
+  String get otpInvalid => 'እባክዎ ባለ 6 አሃዝ የማረጋገጫ ኮድ ያስገቡ';
+
+  @override
+  String get onboardingProfileTitle => 'ስለ እርስዎ ይንገሩን';
+
+  @override
+  String get onboardingProfileSubtitle => 'ለመጀመር የባለቤት መገለጫዎን እናዘጋጅ';
+
+  @override
+  String get fullNameLabel => 'ሙሉ ስም';
+
+  @override
+  String get fullNameHint => 'ለምሳሌ፡ አበበ ከበደ';
+
+  @override
+  String get fullNameValidation => 'እባክዎ ሙሉ ስምዎን ያስገቡ (ቢያንስ 2 ፊደላት)';
+
+  @override
+  String get continueButton => 'ቀጥል';
+
+  @override
+  String get onboardingShopTitle => 'ስለ ሱቅዎ ይንገሩን';
+
+  @override
+  String get onboardingShopSubtitle =>
+      'ምድቦችን፣ መለኪያዎችን እና ዳሽቦርዱን ለማስተካከል የንግድ ዓይነትዎን ይምረጡ';
+
+  @override
+  String get shopNameLabel => 'የሱቅ ስም';
+
+  @override
+  String get shopNameHint => 'ለምሳሌ፡ አበበ ኮስሞቲክስ';
+
+  @override
+  String get shopNameValidation => 'እባክዎ የሱቅዎን ስም ያስገቡ';
+
+  @override
+  String get shopAddressLabel => 'የሱቅ አድራሻ (አማራጭ)';
+
+  @override
+  String get shopAddressHint => 'ለምሳሌ፡ ቦሌ መድኃኔዓለም፣ አዲስ አበባ';
+
+  @override
+  String get createShopButton => 'ሱቄን ፍጠር';
+
+  @override
+  String get shopTypeCosmetics => 'ኮስሞቲክስ';
+
+  @override
+  String get shopTypeClothing => 'ልብስ ቤት';
+
+  @override
+  String get shopTypeGrocery => 'ግሮሰሪ / ሸቀጣሸቀጥ';
+
+  @override
+  String get shopTypeElectronics => 'ኤሌክትሮኒክስ';
+
+  @override
+  String get shopTypeHardware => 'ሃርድዌር';
+
+  @override
+  String get shopTypePharmacy => 'ፋርማሲ';
+
+  @override
+  String get shopTypeFurniture => 'የቤት ዕቃዎች';
+
+  @override
+  String get shopTypeOther => 'ሌላ';
+
+  @override
+  String helloGreeting(String name) {
+    return 'ሰላም፣ $name';
+  }
+
+  @override
+  String get sampleDataBanner =>
+      'የናሙና መረጃ — በቀጣይ ደረጃዎች ከእውነተኛ ዕቃዎችና ሽያጭ ጋር ይገናኛል';
+
+  @override
+  String get todaysSales => 'የዛሬ ሽያጭ';
+
+  @override
+  String get netProfit => 'የተጣራ ትርፍ';
+
+  @override
+  String get productsSold => 'የተሸጡ ዕቃዎች';
+
+  @override
+  String get stockValue => 'የዕቃ ዋጋ';
+
+  @override
+  String get weeklySalesTrend => 'ሳምንታዊ የሽያጭ ሁኔታ';
+
+  @override
+  String get lowStockAlertTitle => 'የዕቃ እጥረት ማስጠንቀቂያ';
+
+  @override
+  String lowStockAlertSubtitle(int count) {
+    return '$count ዕቃዎች እያለቁ ነው';
+  }
+
+  @override
+  String get bestSellingProducts => 'በብዛት የተሸጡ ዕቃዎች';
+
+  @override
+  String get recentTransactions => 'የቅርብ ጊዜ ግብይቶች';
+
+  @override
+  String get quickActions => 'ፈጣን እርምጃዎች';
+
+  @override
+  String get newSale => 'አዲስ ሽያጭ';
+
+  @override
+  String get addProduct => 'ዕቃ ጨምር';
+
+  @override
+  String get reports => 'ሪፖርቶች';
+
+  @override
+  String get navHome => 'መነሻ';
+
+  @override
+  String get navInventory => 'ዕቃዎች';
+
+  @override
+  String get navSales => 'ሽያጭ';
+
+  @override
+  String get navTeam => 'ቡድን';
+
+  @override
+  String get navMore => 'ተጨማሪ';
+
+  @override
+  String get switchShop => 'ሱቅ ቀይር';
+
+  @override
+  String get addNewShop => 'አዲስ ሱቅ ጨምር';
+
+  @override
+  String get signOut => 'ውጣ';
+
+  @override
+  String get language => 'ቋንቋ';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get amharic => 'አማርኛ';
+
+  @override
+  String get comingSoonMilestone => 'በቀጣይ ደረጃ ይመጣል';
+
+  @override
+  String get retry => 'እንደገና ሞክር';
+
+  @override
+  String get errorGeneric => 'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get linkAccountTitle => 'መለያ ማገናኘት';
+
+  @override
+  String get linkGoogleAccount => 'የGoogle መለያ ያገናኙ';
+
+  @override
+  String get linkPhoneAccount => 'ስልክ ቁጥር ያገናኙ';
+
+  @override
+  String get linkedStatus => 'ተገናኝቷል';
+
+  @override
+  String get notLinkedStatus => 'አልተገናኘም';
+
+  @override
+  String get currencyEtb => 'ብር';
+}
