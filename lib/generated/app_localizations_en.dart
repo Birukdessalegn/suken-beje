@@ -277,4 +277,136 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get newHereHint =>
       'New to Suken Beje? Your shop account is created automatically after verification.';
+
+  @override
+  String get searchProductsHint =>
+      'Search products by name, SKU, or barcode...';
+
+  @override
+  String get allCategories => 'All';
+
+  @override
+  String get lowStockOnly => 'Low Stock';
+
+  @override
+  String get manageCategories => 'Categories';
+
+  @override
+  String get addCategory => 'Add Category';
+
+  @override
+  String get categoryNameLabel => 'Category Name';
+
+  @override
+  String get noProductsTitle => 'No products yet';
+
+  @override
+  String get noProductsSubtitle =>
+      'Tap + to add your first product to this shop';
+
+  @override
+  String get productNameLabel => 'Product Name';
+
+  @override
+  String get productNameValidation => 'Please enter a product name';
+
+  @override
+  String get skuLabel => 'SKU (Optional)';
+
+  @override
+  String get brandLabel => 'Brand (Optional)';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get costPriceLabel => 'Purchase / Cost Price (ETB)';
+
+  @override
+  String get sellingPriceLabel => 'Selling Price (ETB)';
+
+  @override
+  String get priceValidation => 'Enter a valid price';
+
+  @override
+  String get quantityLabel => 'Quantity in Stock';
+
+  @override
+  String get minStockLabel => 'Minimum Stock Alert';
+
+  @override
+  String get quantityValidation => 'Enter a valid quantity (0 or more)';
+
+  @override
+  String get unitLabel => 'Unit';
+
+  @override
+  String get barcodeLabel => 'Barcode (Optional)';
+
+  @override
+  String get expiryDateLabel => 'Expiry Date (Optional)';
+
+  @override
+  String get variantsLabel => 'Product Variants';
+
+  @override
+  String get addVariant => 'Add Variant';
+
+  @override
+  String get saveProduct => 'Save Product';
+
+  @override
+  String get editProduct => 'Edit Product';
+
+  @override
+  String get deleteProduct => 'Delete Product';
+
+  @override
+  String get deleteProductConfirm =>
+      'Are you sure you want to delete this product?';
+
+  @override
+  String get adjustStock => 'Adjust Stock';
+
+  @override
+  String get restock => 'Restock (+)';
+
+  @override
+  String get reduceStock => 'Reduce (-)';
+
+  @override
+  String get stockMovements => 'Stock Movement History';
+
+  @override
+  String get noStockMovements => 'No stock movements recorded yet';
+
+  @override
+  String get reasonLabel => 'Reason / Note (Optional)';
+
+  @override
+  String get inStockLabel => 'In Stock';
+
+  @override
+  String get outOfStockLabel => 'Out of Stock';
+
+  @override
+  String get lowStockBadge => 'Low Stock';
+
+  @override
+  String get scanBarcode => 'Scan Barcode';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get productImageLabel => 'Product Image (Optional)';
+
+  @override
+  String get tapToUploadImage => 'Tap to upload product photo';
 }

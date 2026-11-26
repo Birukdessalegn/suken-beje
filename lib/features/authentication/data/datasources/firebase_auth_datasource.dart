@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:suken_beje/config/firebase/firebase_config.dart';
 import 'package:suken_beje/core/constants/app_constants.dart';
@@ -24,11 +25,15 @@ class FirebaseAuthDataSource {
     GoogleSignIn? googleSignIn,
   })  : _firebaseAuthOverride = firebaseAuth,
         _firestoreOverride = firestore,
-        _googleSignIn = googleSignIn ?? GoogleSignIn();
+        _googleSignInOverride = googleSignIn;
 
   final FirebaseAuth? _firebaseAuthOverride;
   final FirebaseFirestore? _firestoreOverride;
-  final GoogleSignIn _googleSignIn;
+  final GoogleSignIn? _googleSignInOverride;
+  GoogleSignIn? _lazyGoogleSignIn;
+
+  GoogleSignIn get _googleSignIn =>
+      _googleSignInOverride ?? (_lazyGoogleSignIn ??= GoogleSignIn());
 
   FirebaseAuth get _auth {
     if (!FirebaseConfig.isInitialized && _firebaseAuthOverride == null) {
@@ -175,20 +180,25 @@ class FirebaseAuthDataSource {
 
   Future<String> signInWithGoogle() async {
     try {
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        throw const AuthDataException(
-          'Google sign-in was cancelled.',
-          code: 'cancelled',
+      final UserCredential userCred;
+      if (kIsWeb) {
+        userCred = await _auth.signInWithPopup(GoogleAuthProvider());
+      } else {
+        final googleUser = await _googleSignIn.signIn();
+        if (googleUser == null) {
+          throw const AuthDataException(
+            'Google sign-in was cancelled.',
+            code: 'cancelled',
+          );
+        }
+        final googleAuth = await googleUser.authentication;
+        final credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
         );
+        userCred = await _auth.signInWithCredential(credential);
       }
-      final googleAuth = await googleUser.authentication;
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
 
-      final userCred = await _auth.signInWithCredential(credential);
       final uid = userCred.user?.uid;
       if (uid == null) {
         throw const AuthDataException('Google sign-in returned no user ID.');
@@ -212,24 +222,34 @@ class FirebaseAuthDataSource {
     }
 
     try {
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        throw const AuthDataException('Google sign-in was cancelled.', code: 'cancelled');
+      String? linkedEmail;
+      if (kIsWeb) {
+        final result = await currentUser.linkWithPopup(GoogleAuthProvider());
+        linkedEmail = result.user?.email;
+      } else {
+        final googleUser = await _googleSignIn.signIn();
+        if (googleUser == null) {
+          throw const AuthDataException(
+            'Google sign-in was cancelled.',
+            code: 'cancelled',
+          );
+        }
+        final googleAuth = await googleUser.authentication;
+        final credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+        await currentUser.linkWithCredential(credential);
+        linkedEmail = googleUser.email;
       }
-      final googleAuth = await googleUser.authentication;
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-      await currentUser.linkWithCredential(credential);
 
-      if (googleUser.email.isNotEmpty) {
+      if (linkedEmail != null && linkedEmail.isNotEmpty) {
         await _firestore
             .collection(AppConstants.usersCollection)
             .doc(currentUser.uid)
             .set(
           {
-            'email': googleUser.email,
+            'email': linkedEmail,
             'updatedAt': Timestamp.fromDate(DateTimeUtils.nowUtc()),
           },
           SetOptions(merge: true),
@@ -274,8 +294,8 @@ class FirebaseAuthDataSource {
   }
 
   Future<void> signOut() async {
-    if (await _googleSignIn.isSignedIn()) {
-      await _googleSignIn.signOut();
+    if (!kIsWeb && _lazyGoogleSignIn != null && await _lazyGoogleSignIn!.isSignedIn()) {
+      await _lazyGoogleSignIn!.signOut();
     }
     await _auth.signOut();
   }

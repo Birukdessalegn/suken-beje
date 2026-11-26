@@ -8,6 +8,7 @@ import 'package:suken_beje/core/utils/currency_formatter.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/dashboard/presentation/widgets/metric_card.dart';
 import 'package:suken_beje/features/dashboard/presentation/widgets/weekly_sales_chart.dart';
+import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
 import 'package:suken_beje/features/shop_management/domain/entities/shop.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
@@ -29,7 +30,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final userProfile = ref.watch(currentUserProfileProvider).valueOrNull;
     final activeShop = ref.watch(activeShopProvider);
     final shops = ref.watch(userShopsProvider).valueOrNull ?? const <Shop>[];
+    final products = ref.watch(shopProductsProvider).valueOrNull ?? const [];
     final localeCode = Localizations.localeOf(context).languageCode;
+
+    final realStockValueMinor = products.fold<int>(
+      0,
+      (sum, p) => sum + p.totalSellingValueMinor,
+    );
+    final realLowStockCount = products.where((p) => p.isLowStock).length;
 
     final ownerName = (userProfile?.fullName.isNotEmpty ?? false)
         ? userProfile!.fullName.split(' ').first
@@ -204,7 +212,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     MetricCard(
                       title: l10n.stockValue,
                       value: CurrencyFormatter.formatEtb(
-                        18500000,
+                        products.isEmpty ? 0 : realStockValueMinor,
                         currencyLabel: l10n.currencyEtb,
                       ),
                       icon: Icons.inventory_2_outlined,
@@ -232,7 +240,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       child: _QuickActionCard(
                         icon: Icons.add_box_outlined,
                         label: l10n.addProduct,
-                        onTap: () => context.go(AppRoutes.inventory),
+                        onTap: () => context.push(AppRoutes.inventoryAdd),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -362,7 +370,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ),
                             ),
                             Text(
-                              l10n.lowStockAlertSubtitle(4),
+                              l10n.lowStockAlertSubtitle(realLowStockCount),
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 color: AppColors.textSecondary,

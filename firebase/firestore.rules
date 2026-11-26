@@ -48,6 +48,7 @@ service cloud.firestore {
     //   - name: string (required, 1..80 chars)
     //   - description: string|null (optional, 0..300 chars)
     //   - sortOrder: int|null (optional, >= 0)
+    //   - isDefault: bool|null (optional)
     //   - isActive: bool|null (optional)
     //   - createdAt: timestamp (required, immutable)
     //   - updatedAt: timestamp (required)
@@ -58,14 +59,19 @@ service cloud.firestore {
     //   - name: string (required, 1..150 chars)
     //   - sku: string|null (optional, 0..64 chars)
     //   - barcode: string|null (optional, 0..64 chars)
-    //   - categoryId: string|null (optional, 1..128 chars)
+    //   - categoryId: string (required, 1..128 chars)
+    //   - categoryName: string (required, 1..100 chars)
+    //   - brand: string|null (optional, 0..100 chars)
     //   - unit: string (required, 1..30 chars)
-    //   - sellingPrice: number (required, >= 0)
-    //   - costPrice: number|null (optional, >= 0; note: in Milestone 1/2 costPrice is on product doc; move to a restricted subcollection in future if strict field hiding from sales_person is required)
-    //   - stockQuantity: number (required, >= 0)
-    //   - lowStockThreshold: number|null (optional, >= 0)
+    //   - costPriceMinor: int (required, >= 0; note: in Milestone 1/2 costPriceMinor is on product doc; move to a restricted subcollection in future if strict field hiding from sales_person is required)
+    //   - sellingPriceMinor: int (required, >= 0)
+    //   - quantity: number (required, >= 0)
+    //   - minStock: number (required, >= 0)
+    //   - imageUrl: string|null (optional, 0..1000 chars)
+    //   - variants: list|null (optional, <= 50 items)
     //   - attributes: map|null (optional, <= 20 keys)
-    //   - isActive: bool (required)
+    //   - expiryDate: timestamp|null (optional)
+    //   - isActive: bool|null (optional)
     //   - createdAt: timestamp (required, immutable)
     //   - updatedAt: timestamp (required)
     //
@@ -136,11 +142,13 @@ service cloud.firestore {
     // Document ID: {movementId}
     // Fields:
     //   - productId: string (required, 1..128 chars)
-    //   - type: string (required, in ['sale', 'purchase', 'adjustment', 'return', 'initial'])
+    //   - productName: string (required, 1..150 chars)
+    //   - type: string (required, in ['initial', 'restock', 'adjustment', 'sale', 'return', 'purchase'])
     //   - quantityDelta: number (required, != 0)
-    //   - referenceId: string|null (optional, 1..128 chars)
-    //   - notes: string|null (optional, 0..300 chars)
-    //   - performedBy: string (required, immutable, == request.auth.uid on create)
+    //   - previousQuantity: number (required, >= 0)
+    //   - newQuantity: number (required, >= 0)
+    //   - reason: string|null (optional, 0..300 chars)
+    //   - actorId: string (required, immutable, == request.auth.uid on create)
     //   - createdAt: timestamp (required, immutable)
     //
     // Subcollection: shops/{shopId}/audit_logs
@@ -344,12 +352,14 @@ service cloud.firestore {
 
     function isValidCategory(data) {
       return hasOnlyAllowedFields([
-          'name', 'description', 'sortOrder', 'isActive', 'createdAt', 'updatedAt'
+          'name', 'description', 'sortOrder', 'isDefault',
+          'isActive', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields(['name', 'createdAt', 'updatedAt']) &&
         validStringLength('name', 1, 80) &&
         isValidOptionalString('description', 0, 300) &&
         (!('sortOrder' in data) || data.sortOrder == null || (data.sortOrder is int && data.sortOrder >= 0)) &&
+        (!('isDefault' in data) || data.isDefault == null || data.isDefault is bool) &&
         (!('isActive' in data) || data.isActive == null || data.isActive is bool) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -357,25 +367,32 @@ service cloud.firestore {
 
     function isValidProduct(data) {
       return hasOnlyAllowedFields([
-          'name', 'sku', 'barcode', 'categoryId', 'unit',
-          'sellingPrice', 'costPrice', 'stockQuantity', 'lowStockThreshold',
-          'attributes', 'isActive', 'createdAt', 'updatedAt'
+          'name', 'sku', 'barcode', 'categoryId', 'categoryName', 'brand',
+          'unit', 'costPriceMinor', 'sellingPriceMinor', 'quantity', 'minStock',
+          'imageUrl', 'variants', 'attributes', 'expiryDate', 'isActive',
+          'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
-          'name', 'unit', 'sellingPrice', 'stockQuantity',
-          'isActive', 'createdAt', 'updatedAt'
+          'name', 'categoryId', 'categoryName', 'unit',
+          'costPriceMinor', 'sellingPriceMinor', 'quantity', 'minStock',
+          'createdAt', 'updatedAt'
         ]) &&
         validStringLength('name', 1, 150) &&
         isValidOptionalString('sku', 0, 64) &&
         isValidOptionalString('barcode', 0, 64) &&
-        isValidOptionalString('categoryId', 1, 128) &&
+        validStringLength('categoryId', 1, 128) &&
+        validStringLength('categoryName', 1, 100) &&
+        isValidOptionalString('brand', 0, 100) &&
         validStringLength('unit', 1, 30) &&
-        isNonNegativeNumber(data.sellingPrice) &&
-        isValidOptionalNonNegativeNumber('costPrice') &&
-        isNonNegativeNumber(data.stockQuantity) &&
-        isValidOptionalNonNegativeNumber('lowStockThreshold') &&
+        (data.costPriceMinor is int && data.costPriceMinor >= 0) &&
+        (data.sellingPriceMinor is int && data.sellingPriceMinor >= 0) &&
+        isNonNegativeNumber(data.quantity) &&
+        isNonNegativeNumber(data.minStock) &&
+        isValidOptionalString('imageUrl', 0, 1000) &&
+        (!('variants' in data) || data.variants == null || isValidList(data.variants, 0, 50)) &&
         isValidOptionalMap('attributes', 20) &&
-        data.isActive is bool &&
+        (!('expiryDate' in data) || data.expiryDate == null || data.expiryDate is timestamp) &&
+        (!('isActive' in data) || data.isActive == null || data.isActive is bool) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -478,19 +495,22 @@ service cloud.firestore {
 
     function isValidStockMovement(data) {
       return hasOnlyAllowedFields([
-          'productId', 'type', 'quantityDelta', 'referenceId',
-          'notes', 'performedBy', 'createdAt'
+          'productId', 'productName', 'type', 'quantityDelta',
+          'previousQuantity', 'newQuantity', 'reason', 'actorId', 'createdAt'
         ]) &&
         hasRequiredFields([
-          'productId', 'type', 'quantityDelta', 'performedBy', 'createdAt'
+          'productId', 'productName', 'type', 'quantityDelta',
+          'previousQuantity', 'newQuantity', 'actorId', 'createdAt'
         ]) &&
         validStringLength('productId', 1, 128) &&
-        data.type in ['sale', 'purchase', 'adjustment', 'return', 'initial'] &&
+        validStringLength('productName', 1, 150) &&
+        data.type in ['initial', 'restock', 'adjustment', 'sale', 'return', 'purchase'] &&
         (data.quantityDelta is int || data.quantityDelta is float) &&
         data.quantityDelta != 0 &&
-        isValidOptionalString('referenceId', 1, 128) &&
-        isValidOptionalString('notes', 0, 300) &&
-        validStringLength('performedBy', 1, 128) &&
+        isNonNegativeNumber(data.previousQuantity) &&
+        isNonNegativeNumber(data.newQuantity) &&
+        isValidOptionalString('reason', 0, 300) &&
+        validStringLength('actorId', 1, 128) &&
         data.createdAt is timestamp;
     }
 
@@ -528,7 +548,8 @@ service cloud.firestore {
 
     // Shops: multi-tenant root document.
     match /shops/{shopId} {
-      allow read: if isActiveMember(shopId);
+      allow read: if (isAuthenticated() && resource.data.ownerId == request.auth.uid) ||
+        isActiveMember(shopId);
       allow create: if isAuthenticated() &&
         request.resource.data.ownerId == request.auth.uid &&
         isValidShop(request.resource.data);
@@ -660,7 +681,7 @@ service cloud.firestore {
       // Stock movements: append-only ledger.
       match /stock_movements/{movementId} {
         allow read: if hasShopRole(shopId, ['owner', 'inventory_manager']);
-        allow create: if request.resource.data.performedBy == request.auth.uid &&
+        allow create: if request.resource.data.actorId == request.auth.uid &&
           isValidStockMovement(request.resource.data) && (
             hasShopRole(shopId, ['owner', 'inventory_manager']) ||
             (hasShopRole(shopId, ['sales_person']) &&
@@ -680,6 +701,11 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if false;
       }
+    }
+
+    // Collection-group read for members: supports getUserShops(uid) employee lookup.
+    match /{path=**}/members/{uid} {
+      allow read: if isOwner(uid) || isDocOwner();
     }
 
     // Default deny for all other paths.

@@ -218,48 +218,56 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
                   // 6-digit OTP boxes
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(_otpLength, (index) {
-                      return SizedBox(
-                        width: 46,
-                        height: 56,
-                        child: TextField(
-                          controller: _digitControllers[index],
-                          focusNode: _focusNodes[index],
-                          enabled: !_isVerifying,
-                          keyboardType: TextInputType.number,
-                          textAlign: TextAlign.center,
-                          maxLength: 6,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textDarkNavy,
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            left: index == 0 ? 0 : 4,
+                            right: index == _otpLength - 1 ? 0 : 4,
                           ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: InputDecoration(
-                            counterText: '',
-                            contentPadding: EdgeInsets.zero,
-                            filled: true,
-                            fillColor: AppColors.backgroundWhite,
-                            border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.md),
-                              borderSide: const BorderSide(
-                                color: AppColors.borderLight,
+                          child: SizedBox(
+                            height: 54,
+                            child: TextField(
+                              controller: _digitControllers[index],
+                              focusNode: _focusNodes[index],
+                              enabled: !_isVerifying,
+                              keyboardType: TextInputType.number,
+                              textAlign: TextAlign.center,
+                              maxLength: 6,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textDarkNavy,
                               ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.md),
-                              borderSide: const BorderSide(
-                                color: AppColors.primaryPurple,
-                                width: 2,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              decoration: InputDecoration(
+                                counterText: '',
+                                contentPadding: EdgeInsets.zero,
+                                filled: true,
+                                fillColor: AppColors.backgroundWhite,
+                                border: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.md),
+                                  borderSide: const BorderSide(
+                                    color: AppColors.borderLight,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.md),
+                                  borderSide: const BorderSide(
+                                    color: AppColors.primaryPurple,
+                                    width: 2,
+                                  ),
+                                ),
                               ),
+                              onChanged: (value) =>
+                                  _onDigitChanged(index, value),
                             ),
                           ),
-                          onChanged: (value) => _onDigitChanged(index, value),
                         ),
                       );
                     }),

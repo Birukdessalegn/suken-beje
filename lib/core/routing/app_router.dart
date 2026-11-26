@@ -5,7 +5,12 @@ import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/features/authentication/presentation/screens/login_screen.dart';
 import 'package:suken_beje/features/authentication/presentation/screens/otp_verification_screen.dart';
 import 'package:suken_beje/features/authentication/presentation/screens/splash_screen.dart';
+import 'package:suken_beje/features/categories/presentation/screens/categories_screen.dart';
 import 'package:suken_beje/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:suken_beje/features/inventory/presentation/screens/barcode_scanner_screen.dart';
+import 'package:suken_beje/features/inventory/presentation/screens/inventory_screen.dart';
+import 'package:suken_beje/features/inventory/presentation/screens/product_detail_screen.dart';
+import 'package:suken_beje/features/inventory/presentation/screens/product_form_screen.dart';
 import 'package:suken_beje/features/onboarding/presentation/screens/owner_profile_screen.dart';
 import 'package:suken_beje/features/onboarding/presentation/screens/shop_setup_screen.dart';
 import 'package:suken_beje/features/settings/presentation/screens/more_screen.dart';
@@ -68,11 +73,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.inventory,
-                builder: (context, state) => _MilestonePlaceholderScreen(
-                  titleBuilder: (l10n) => l10n.navInventory,
-                  icon: Icons.inventory_2_outlined,
-                  milestoneLabel: 'Milestone 2: Shop & Inventory Management',
-                ),
+                builder: (context, state) => const InventoryScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    builder: (context, state) => const ProductFormScreen(),
+                  ),
+                  GoRoute(
+                    path: 'categories',
+                    builder: (context, state) => const CategoriesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'scan',
+                    builder: (context, state) => const BarcodeScannerScreen(),
+                  ),
+                  GoRoute(
+                    path: ':productId',
+                    builder: (context, state) => ProductDetailScreen(
+                      productId: state.pathParameters['productId']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) => ProductFormScreen(
+                          productId: state.pathParameters['productId'],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

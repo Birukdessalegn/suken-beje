@@ -273,4 +273,133 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get newHereHint => 'ለሱቄን በእጄ አዲስ ነዎት? ከማረጋገጫ በኋላ መለያዎ በራስ-ሰር ይፈጠራል።';
+
+  @override
+  String get searchProductsHint => 'ዕቃዎችን በስም፣ በSKU ወይም በባርኮድ ይፈልጉ...';
+
+  @override
+  String get allCategories => 'ሁሉም';
+
+  @override
+  String get lowStockOnly => 'ያለቁ / ዝቅተኛ';
+
+  @override
+  String get manageCategories => 'ምድቦች';
+
+  @override
+  String get addCategory => 'ምድብ ጨምር';
+
+  @override
+  String get categoryNameLabel => 'የምድብ ስም';
+
+  @override
+  String get noProductsTitle => 'ምንም ዕቃ የለም';
+
+  @override
+  String get noProductsSubtitle => 'የመጀመሪያውን ዕቃ ለመጨመር + ይንኩ';
+
+  @override
+  String get productNameLabel => 'የዕቃ ስም';
+
+  @override
+  String get productNameValidation => 'እባክዎ የዕቃውን ስም ያስገቡ';
+
+  @override
+  String get skuLabel => 'SKU (አማራጭ)';
+
+  @override
+  String get brandLabel => 'ብራንድ (አማራጭ)';
+
+  @override
+  String get categoryLabel => 'ምድብ';
+
+  @override
+  String get costPriceLabel => 'የግዢ ዋጋ (ብር)';
+
+  @override
+  String get sellingPriceLabel => 'የመሸጫ ዋጋ (ብር)';
+
+  @override
+  String get priceValidation => 'ትክክለኛ ዋጋ ያስገቡ';
+
+  @override
+  String get quantityLabel => 'በመጋዘን ያለ ብዛት';
+
+  @override
+  String get minStockLabel => 'ዝቅተኛ የማስጠንቀቂያ መጠን';
+
+  @override
+  String get quantityValidation => 'ትክክለኛ መጠን ያስገቡ (0 ወይም ከዚያ በላይ)';
+
+  @override
+  String get unitLabel => 'መለኪያ';
+
+  @override
+  String get barcodeLabel => 'ባርኮድ (አማራጭ)';
+
+  @override
+  String get expiryDateLabel => 'የማብቂያ ቀን (አማራጭ)';
+
+  @override
+  String get variantsLabel => 'የዕቃ ዓይነቶች (Variants)';
+
+  @override
+  String get addVariant => 'ዓይነት ጨምር';
+
+  @override
+  String get saveProduct => 'ዕቃ አስቀምጥ';
+
+  @override
+  String get editProduct => 'ዕቃ አስተካክል';
+
+  @override
+  String get deleteProduct => 'ዕቃ ሰርዝ';
+
+  @override
+  String get deleteProductConfirm => 'ይህን ዕቃ መሰረዝ ይፈልጋሉ?';
+
+  @override
+  String get adjustStock => 'መጠን አስተካክል';
+
+  @override
+  String get restock => 'ጨምር (+)';
+
+  @override
+  String get reduceStock => 'ቀንስ (-)';
+
+  @override
+  String get stockMovements => 'የዕቃ እንቅስቃሴ ታሪክ';
+
+  @override
+  String get noStockMovements => 'እስካሁን የዕቃ እንቅስቃሴ የለም';
+
+  @override
+  String get reasonLabel => 'ምክንያት / ማስታወሻ (አማራጭ)';
+
+  @override
+  String get inStockLabel => 'አለ';
+
+  @override
+  String get outOfStockLabel => 'አልቋል';
+
+  @override
+  String get lowStockBadge => 'እያለቀ ነው';
+
+  @override
+  String get scanBarcode => 'ባርኮድ ስካን';
+
+  @override
+  String get cancel => 'ተው';
+
+  @override
+  String get save => 'አስቀምጥ';
+
+  @override
+  String get delete => 'ሰርዝ';
+
+  @override
+  String get productImageLabel => 'የዕቃ ፎቶ (አማራጭ)';
+
+  @override
+  String get tapToUploadImage => 'የዕቃ ፎቶ ለመጫን ይንኩ';
 }

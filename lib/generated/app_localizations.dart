@@ -607,6 +607,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New to Suken Beje? Your shop account is created automatically after verification.'**
   String get newHereHint;
+
+  /// No description provided for @searchProductsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products by name, SKU, or barcode...'**
+  String get searchProductsHint;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allCategories;
+
+  /// No description provided for @lowStockOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock'**
+  String get lowStockOnly;
+
+  /// No description provided for @manageCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get manageCategories;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Category'**
+  String get addCategory;
+
+  /// No description provided for @categoryNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Name'**
+  String get categoryNameLabel;
+
+  /// No description provided for @noProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet'**
+  String get noProductsTitle;
+
+  /// No description provided for @noProductsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add your first product to this shop'**
+  String get noProductsSubtitle;
+
+  /// No description provided for @productNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Name'**
+  String get productNameLabel;
+
+  /// No description provided for @productNameValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a product name'**
+  String get productNameValidation;
+
+  /// No description provided for @skuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU (Optional)'**
+  String get skuLabel;
+
+  /// No description provided for @brandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand (Optional)'**
+  String get brandLabel;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
+
+  /// No description provided for @costPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase / Cost Price (ETB)'**
+  String get costPriceLabel;
+
+  /// No description provided for @sellingPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling Price (ETB)'**
+  String get sellingPriceLabel;
+
+  /// No description provided for @priceValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid price'**
+  String get priceValidation;
+
+  /// No description provided for @quantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity in Stock'**
+  String get quantityLabel;
+
+  /// No description provided for @minStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Stock Alert'**
+  String get minStockLabel;
+
+  /// No description provided for @quantityValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid quantity (0 or more)'**
+  String get quantityValidation;
+
+  /// No description provided for @unitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unitLabel;
+
+  /// No description provided for @barcodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode (Optional)'**
+  String get barcodeLabel;
+
+  /// No description provided for @expiryDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Date (Optional)'**
+  String get expiryDateLabel;
+
+  /// No description provided for @variantsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Variants'**
+  String get variantsLabel;
+
+  /// No description provided for @addVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Variant'**
+  String get addVariant;
+
+  /// No description provided for @saveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Product'**
+  String get saveProduct;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Product'**
+  String get editProduct;
+
+  /// No description provided for @deleteProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Product'**
+  String get deleteProduct;
+
+  /// No description provided for @deleteProductConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this product?'**
+  String get deleteProductConfirm;
+
+  /// No description provided for @adjustStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust Stock'**
+  String get adjustStock;
+
+  /// No description provided for @restock.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock (+)'**
+  String get restock;
+
+  /// No description provided for @reduceStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce (-)'**
+  String get reduceStock;
+
+  /// No description provided for @stockMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Movement History'**
+  String get stockMovements;
+
+  /// No description provided for @noStockMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock movements recorded yet'**
+  String get noStockMovements;
+
+  /// No description provided for @reasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason / Note (Optional)'**
+  String get reasonLabel;
+
+  /// No description provided for @inStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'In Stock'**
+  String get inStockLabel;
+
+  /// No description provided for @outOfStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Stock'**
+  String get outOfStockLabel;
+
+  /// No description provided for @lowStockBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock'**
+  String get lowStockBadge;
+
+  /// No description provided for @scanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Barcode'**
+  String get scanBarcode;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @productImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Image (Optional)'**
+  String get productImageLabel;
+
+  /// No description provided for @tapToUploadImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to upload product photo'**
+  String get tapToUploadImage;
 }
 
 class _AppLocalizationsDelegate
