@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:suken_beje/core/permissions/shop_role.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
-import 'package:suken_beje/core/utils/phone_validator.dart';
+import 'package:suken_beje/core/utils/ethiopian_phone_utils.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/features/team/presentation/providers/team_providers.dart';
@@ -45,8 +45,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       String? phone;
       String? email;
       if (_byPhone) {
-        phone =
-            EthiopianPhoneValidator.normalizeToE164(_contactController.text);
+        phone = EthiopianPhoneUtils.normalize(_contactController.text);
       } else {
         email = _contactController.text.trim().toLowerCase();
       }
@@ -132,7 +131,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
                   validator: (val) {
                     final v = val?.trim() ?? '';
                     if (_byPhone) {
-                      if (!EthiopianPhoneValidator.isValid(v)) {
+                      if (!EthiopianPhoneUtils.isValid(v)) {
                         return 'Enter a valid Ethiopian phone number';
                       }
                     } else {

@@ -1021,6 +1021,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} items'**
   String itemsCount(int count);
+
+  /// No description provided for @expensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expensesTitle;
+
+  /// No description provided for @addExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Expense'**
+  String get addExpense;
+
+  /// No description provided for @expenseTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Title'**
+  String get expenseTitleLabel;
+
+  /// No description provided for @expenseCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get expenseCategoryLabel;
+
+  /// No description provided for @expenseAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (ETB)'**
+  String get expenseAmountLabel;
+
+  /// No description provided for @expenseDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get expenseDateLabel;
+
+  /// No description provided for @noExpensesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses recorded yet'**
+  String get noExpensesYet;
+
+  /// No description provided for @deleteExpenseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this expense?'**
+  String get deleteExpenseConfirm;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports & Analytics'**
+  String get reportsTitle;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get thisMonth;
+
+  /// No description provided for @thisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This Year'**
+  String get thisYear;
+
+  /// No description provided for @customRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customRange;
+
+  /// No description provided for @totalRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Revenue'**
+  String get totalRevenue;
+
+  /// No description provided for @cogsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of Goods Sold'**
+  String get cogsLabel;
+
+  /// No description provided for @totalExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Expenses'**
+  String get totalExpenses;
+
+  /// No description provided for @totalTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get totalTransactions;
+
+  /// No description provided for @fastMovingProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast-Moving Products'**
+  String get fastMovingProducts;
+
+  /// No description provided for @slowMovingProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow-Moving Products'**
+  String get slowMovingProducts;
+
+  /// No description provided for @stockValuation.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Valuation'**
+  String get stockValuation;
+
+  /// No description provided for @accessDeniedReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial reports are restricted to Shop Owners.'**
+  String get accessDeniedReports;
 }
 
 class _AppLocalizationsDelegate

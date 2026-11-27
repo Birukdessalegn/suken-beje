@@ -484,4 +484,64 @@ class AppLocalizationsAm extends AppLocalizations {
   String itemsCount(int count) {
     return '$count ዕቃዎች';
   }
+
+  @override
+  String get expensesTitle => 'ወጪዎች';
+
+  @override
+  String get addExpense => 'ወጪ መዝግብ';
+
+  @override
+  String get expenseTitleLabel => 'የወጪው ርዕስ';
+
+  @override
+  String get expenseCategoryLabel => 'ምድብ';
+
+  @override
+  String get expenseAmountLabel => 'መጠን (ብር)';
+
+  @override
+  String get expenseDateLabel => 'ቀን';
+
+  @override
+  String get noExpensesYet => 'እስካሁን ምንም ወጪ አልተመዘገበም';
+
+  @override
+  String get deleteExpenseConfirm => 'ይህን ወጪ መሰረዝ ይፈልጋሉ?';
+
+  @override
+  String get reportsTitle => 'ሪፖርቶች እና ትንተና';
+
+  @override
+  String get thisMonth => 'ይህ ወር';
+
+  @override
+  String get thisYear => 'ይህ ዓመት';
+
+  @override
+  String get customRange => 'የተወሰነ ጊዜ';
+
+  @override
+  String get totalRevenue => 'ጠቅላላ ገቢ';
+
+  @override
+  String get cogsLabel => 'የተሸጡ ዕቃዎች ዋጋ (COGS)';
+
+  @override
+  String get totalExpenses => 'ጠቅላላ ወጪ';
+
+  @override
+  String get totalTransactions => 'ግብይቶች';
+
+  @override
+  String get fastMovingProducts => 'በፍጥነት የሚሸጡ ዕቃዎች';
+
+  @override
+  String get slowMovingProducts => 'በዝግታ የሚሸጡ ዕቃዎች';
+
+  @override
+  String get stockValuation => 'የመጋዘን ዕቃ ዋጋ';
+
+  @override
+  String get accessDeniedReports => 'የፋይናንስ ሪፖርቶች ለሱቅ ባለቤቶች ብቻ የተፈቀዱ ናቸው።';
 }

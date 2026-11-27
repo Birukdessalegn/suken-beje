@@ -491,4 +491,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String itemsCount(int count) {
     return '$count items';
   }
+
+  @override
+  String get expensesTitle => 'Expenses';
+
+  @override
+  String get addExpense => 'Add Expense';
+
+  @override
+  String get expenseTitleLabel => 'Expense Title';
+
+  @override
+  String get expenseCategoryLabel => 'Category';
+
+  @override
+  String get expenseAmountLabel => 'Amount (ETB)';
+
+  @override
+  String get expenseDateLabel => 'Date';
+
+  @override
+  String get noExpensesYet => 'No expenses recorded yet';
+
+  @override
+  String get deleteExpenseConfirm => 'Delete this expense?';
+
+  @override
+  String get reportsTitle => 'Reports & Analytics';
+
+  @override
+  String get thisMonth => 'This Month';
+
+  @override
+  String get thisYear => 'This Year';
+
+  @override
+  String get customRange => 'Custom';
+
+  @override
+  String get totalRevenue => 'Total Revenue';
+
+  @override
+  String get cogsLabel => 'Cost of Goods Sold';
+
+  @override
+  String get totalExpenses => 'Total Expenses';
+
+  @override
+  String get totalTransactions => 'Transactions';
+
+  @override
+  String get fastMovingProducts => 'Fast-Moving Products';
+
+  @override
+  String get slowMovingProducts => 'Slow-Moving Products';
+
+  @override
+  String get stockValuation => 'Stock Valuation';
+
+  @override
+  String get accessDeniedReports =>
+      'Financial reports are restricted to Shop Owners.';
 }

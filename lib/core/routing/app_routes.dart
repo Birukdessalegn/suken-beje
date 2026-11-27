@@ -24,4 +24,8 @@ abstract final class AppRoutes {
   // Sales sub-routes
   static const String salesHistory = '/sales/history';
   static String saleReceipt(String saleId) => '/sales/receipt/$saleId';
+
+  // Finance & Reports routes
+  static const String expenses = '/more/expenses';
+  static const String reports = '/reports';
 }

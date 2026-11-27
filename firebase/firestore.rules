@@ -99,7 +99,7 @@ service cloud.firestore {
     // Fields:
     //   - title: string (required, 1..150 chars)
     //   - category: string (required, 1..80 chars)
-    //   - amount: number (required, > 0)
+    //   - amountMinor: int (required, > 0)
     //   - notes: string|null (optional, 0..500 chars)
     //   - incurredAt: timestamp (required)
     //   - recordedBy: string (required, immutable, == request.auth.uid on create)
@@ -436,16 +436,16 @@ service cloud.firestore {
 
     function isValidExpense(data) {
       return hasOnlyAllowedFields([
-          'title', 'category', 'amount', 'notes',
+          'title', 'category', 'amountMinor', 'notes',
           'incurredAt', 'recordedBy', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
-          'title', 'category', 'amount', 'incurredAt',
+          'title', 'category', 'amountMinor', 'incurredAt',
           'recordedBy', 'createdAt', 'updatedAt'
         ]) &&
         validStringLength('title', 1, 150) &&
         validStringLength('category', 1, 80) &&
-        isPositiveNumber(data.amount) &&
+        (data.amountMinor is int && data.amountMinor > 0) &&
         isValidOptionalString('notes', 0, 500) &&
         data.incurredAt is timestamp &&
         validStringLength('recordedBy', 1, 128) &&

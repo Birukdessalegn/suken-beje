@@ -195,5 +195,25 @@
         "type": "int"
       }
     }
-  }
+  },
+  "expensesTitle": "Expenses",
+  "addExpense": "Add Expense",
+  "expenseTitleLabel": "Expense Title",
+  "expenseCategoryLabel": "Category",
+  "expenseAmountLabel": "Amount (ETB)",
+  "expenseDateLabel": "Date",
+  "noExpensesYet": "No expenses recorded yet",
+  "deleteExpenseConfirm": "Delete this expense?",
+  "reportsTitle": "Reports & Analytics",
+  "thisMonth": "This Month",
+  "thisYear": "This Year",
+  "customRange": "Custom",
+  "totalRevenue": "Total Revenue",
+  "cogsLabel": "Cost of Goods Sold",
+  "totalExpenses": "Total Expenses",
+  "totalTransactions": "Transactions",
+  "fastMovingProducts": "Fast-Moving Products",
+  "slowMovingProducts": "Slow-Moving Products",
+  "stockValuation": "Stock Valuation",
+  "accessDeniedReports": "Financial reports are restricted to Shop Owners."
 }

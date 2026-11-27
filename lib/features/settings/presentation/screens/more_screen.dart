@@ -6,6 +6,7 @@ import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
+import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/features/team/presentation/widgets/pending_invitations_banner.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
@@ -55,6 +56,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     final currentLocale = ref.watch(localeProvider);
     final linkedProviders =
         ref.watch(authRepositoryProvider).getLinkedProviderIds();
+    final canViewProfit = ref.watch(canViewProfitProvider);
 
     final hasGoogle = linkedProviders.contains('google.com');
     final hasPhone = linkedProviders.contains('phone');
@@ -115,6 +117,42 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
               ),
 
               const SizedBox(height: AppSpacing.xl),
+              if (canViewProfit) ...[
+                SectionHeader(title: l10n.reportsTitle),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceWhite,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: AppColors.borderLight),
+                    boxShadow: AppShadows.card,
+                  ),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(
+                          Icons.bar_chart_rounded,
+                          color: AppColors.primaryPurple,
+                        ),
+                        title: Text(l10n.reportsTitle),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.push(AppRoutes.reports),
+                      ),
+                      const Divider(height: 1, color: AppColors.borderLight),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.money_off_rounded,
+                          color: AppColors.criticalRed,
+                        ),
+                        title: Text(l10n.expensesTitle),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.push(AppRoutes.expenses),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+              ],
               SectionHeader(title: l10n.language),
               const SizedBox(height: AppSpacing.sm),
               Container(

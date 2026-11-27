@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
@@ -7,12 +6,14 @@ import 'package:suken_beje/features/authentication/presentation/screens/otp_veri
 import 'package:suken_beje/features/authentication/presentation/screens/splash_screen.dart';
 import 'package:suken_beje/features/categories/presentation/screens/categories_screen.dart';
 import 'package:suken_beje/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:suken_beje/features/expenses/presentation/screens/expenses_screen.dart';
 import 'package:suken_beje/features/inventory/presentation/screens/barcode_scanner_screen.dart';
 import 'package:suken_beje/features/inventory/presentation/screens/inventory_screen.dart';
 import 'package:suken_beje/features/inventory/presentation/screens/product_detail_screen.dart';
 import 'package:suken_beje/features/inventory/presentation/screens/product_form_screen.dart';
 import 'package:suken_beje/features/onboarding/presentation/screens/owner_profile_screen.dart';
 import 'package:suken_beje/features/onboarding/presentation/screens/shop_setup_screen.dart';
+import 'package:suken_beje/features/reports/presentation/screens/reports_screen.dart';
 import 'package:suken_beje/features/sales/domain/entities/sale.dart';
 import 'package:suken_beje/features/sales/presentation/screens/pos_screen.dart';
 import 'package:suken_beje/features/sales/presentation/screens/receipt_screen.dart';
@@ -142,10 +143,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.more,
                 builder: (context, state) => const MoreScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'expenses',
+                    builder: (context, state) => const ExpensesScreen(),
+                  ),
+                ],
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.reports,
+        builder: (context, state) => const ReportsScreen(),
       ),
     ],
   );

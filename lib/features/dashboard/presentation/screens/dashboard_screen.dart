@@ -9,6 +9,8 @@ import 'package:suken_beje/core/utils/date_time_utils.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/dashboard/presentation/widgets/metric_card.dart';
 import 'package:suken_beje/features/dashboard/presentation/widgets/weekly_sales_chart.dart';
+import 'package:suken_beje/features/expenses/domain/entities/expense.dart';
+import 'package:suken_beje/features/expenses/presentation/providers/expense_providers.dart';
 import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
 import 'package:suken_beje/features/sales/domain/entities/sale.dart';
 import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
@@ -37,6 +39,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final shops = ref.watch(userShopsProvider).valueOrNull ?? const <Shop>[];
     final products = ref.watch(shopProductsProvider).valueOrNull ?? const [];
     final sales = ref.watch(shopSalesProvider).valueOrNull ?? const <Sale>[];
+    final expenses =
+        ref.watch(shopExpensesProvider).valueOrNull ?? const <Expense>[];
     final canViewProfit = ref.watch(canViewProfitProvider);
     final localeCode = Localizations.localeOf(context).languageCode;
 
@@ -66,6 +70,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       0,
       (sum, s) => sum + s.grossProfitMinor,
     );
+    final todayExpensesMinor = expenses.where((e) {
+      final t = DateTimeUtils.toAddisAbaba(e.incurredAt);
+      return t.year == nowAddis.year &&
+          t.month == nowAddis.month &&
+          t.day == nowAddis.day;
+    }).fold<int>(0, (sum, e) => sum + e.amountMinor);
+    final todayNetProfitMinor = todayGrossProfitMinor - todayExpensesMinor;
     final todayProductsSold = todaySales.fold<double>(
       0,
       (sum, s) => sum + s.items.fold<double>(0, (iSum, i) => iSum + i.quantity),
@@ -92,7 +103,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         title: l10n.netProfit,
         value: canViewProfit
             ? CurrencyFormatter.formatEtb(
-                todayGrossProfitMinor,
+                todayNetProfitMinor,
                 currencyLabel: l10n.currencyEtb,
               )
             : '••••',
@@ -560,13 +571,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           child: _QuickActionPill(
                             icon: Icons.bar_chart_rounded,
                             label: l10n.viewReports,
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.comingSoonMilestone),
-                                ),
-                              );
-                            },
+                            onTap: () => context.push(AppRoutes.reports),
                           ),
                         ),
                       ],
