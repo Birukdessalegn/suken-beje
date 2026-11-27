@@ -24,7 +24,7 @@ class SukenLogo extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: inverted ? Colors.white : AppColors.primaryPurple,
-        borderRadius: BorderRadius.circular(size * 0.28),
+        shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
             color: (inverted ? Colors.black : AppColors.primaryPurple)
@@ -35,11 +35,13 @@ class SukenLogo extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Image.asset(
-        logoAssetPath,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
+      child: Padding(
+        padding: EdgeInsets.all(size * 0.12),
+        child: Image.asset(
+          logoAssetPath,
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
         errorBuilder: (_, __, ___) => Stack(
           alignment: Alignment.center,
           children: [
@@ -66,6 +68,7 @@ class SukenLogo extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
