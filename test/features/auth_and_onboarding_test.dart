@@ -114,4 +114,43 @@ void main() {
     expect(find.text('Products Sold'), findsOneWidget);
     expect(find.text('Stock Value'), findsOneWidget);
   });
+
+  testWidgets('DashboardScreen renders cleanly on compact 360x640 phone',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime.now().toUtc();
+    final testUser = AppUser(
+      uid: 'user-1',
+      fullName: 'Abebe Kebede',
+      createdAt: now,
+      updatedAt: now,
+    );
+    final testShop = Shop(
+      id: 'shop-1',
+      name: 'Bagora Royal Boutique',
+      shopType: ShopType.clothing,
+      ownerId: 'user-1',
+      defaultLowStockThreshold: 5,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    await tester.pumpWidget(
+      buildTestApp(
+        const DashboardScreen(),
+        overrides: [
+          currentUserProfileProvider.overrideWith((ref) async => testUser),
+          userShopsProvider.overrideWith((ref) async => [testShop]),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bagora Royal Boutique'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

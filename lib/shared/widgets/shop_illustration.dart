@@ -139,16 +139,16 @@ class _ShopIllustrationPainter extends CustomPainter {
       barPaint,
     );
 
-    // Floating coin/ETB dot on left
+    // Floating coin/ETB dot on left (Champagne Gold accent)
     canvas.drawCircle(
       Offset(centerX - 66, baseY - 46),
       11,
-      Paint()..color = AppColors.warningOrangeBg,
+      Paint()..color = AppColors.surfaceChampagne,
     );
     canvas.drawCircle(
       Offset(centerX - 66, baseY - 46),
       5,
-      Paint()..color = AppColors.warningOrange,
+      Paint()..color = AppColors.champagneGold,
     );
   }
 

@@ -8,8 +8,10 @@ abstract final class AppTheme {
   static const double buttonRadius = AppRadius.md;
   static const double inputRadius = AppRadius.md;
 
-  static ThemeData get lightTheme {
-    final textTheme = AppTypography.textTheme;
+  static ThemeData get lightTheme => lightThemeForLocale('en');
+
+  static ThemeData lightThemeForLocale(String localeCode) {
+    final textTheme = AppTypography.textTheme(localeCode: localeCode);
 
     return ThemeData(
       useMaterial3: true,
@@ -18,7 +20,8 @@ abstract final class AppTheme {
         seedColor: AppColors.primaryPurple,
         primary: AppColors.primaryPurple,
         onPrimary: Colors.white,
-        secondary: AppColors.secondaryPurple,
+        secondary: AppColors.champagneGold,
+        onSecondary: AppColors.textDarkNavy,
         surface: AppColors.surfaceWhite,
         onSurface: AppColors.textDarkNavy,
         error: AppColors.criticalRed,
@@ -63,7 +66,7 @@ abstract final class AppTheme {
           backgroundColor: AppColors.surfaceWhite,
           foregroundColor: AppColors.textDarkNavy,
           minimumSize: const Size(double.infinity, 52),
-          side: const BorderSide(color: AppColors.borderLight, width: 1.5),
+          side: const BorderSide(color: AppColors.borderLight, width: 1.4),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
@@ -118,7 +121,7 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surfaceWhite,
         indicatorColor: AppColors.surfaceLightPurple,
-        elevation: 8,
+        elevation: 0,
         height: 70,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {

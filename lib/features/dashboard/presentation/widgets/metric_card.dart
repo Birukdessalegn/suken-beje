@@ -11,7 +11,7 @@ class MetricCard extends StatelessWidget {
     this.iconColor = AppColors.primaryPurple,
     this.iconBgColor = AppColors.surfaceLightPurple,
     this.valueColor = AppColors.textDarkNavy,
-    this.badgeText,
+    this.accentGold = false,
   });
 
   final String title;
@@ -20,55 +20,50 @@ class MetricCard extends StatelessWidget {
   final Color iconColor;
   final Color iconBgColor;
   final Color valueColor;
-  final String? badgeText;
+  final bool accentGold;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.borderLight),
+        border: Border.all(
+          color: accentGold
+              ? AppColors.champagneGold.withValues(alpha: 0.65)
+              : AppColors.borderLight,
+          width: accentGold ? 1.3 : 1,
+        ),
         boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: iconBgColor,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Icon(icon, size: 20, color: iconColor),
               ),
-              if (badgeText != null)
+              if (accentGold)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceLightPurple,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(
-                    badgeText!,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryPurple,
-                    ),
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: AppColors.champagneGold,
+                    shape: BoxShape.circle,
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -76,17 +71,17 @@ class MetricCard extends StatelessWidget {
               value,
               maxLines: 1,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: valueColor,
-                letterSpacing: -0.3,
+                letterSpacing: -0.4,
               ),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(
             title,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 12.5,

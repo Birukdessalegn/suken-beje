@@ -126,7 +126,7 @@ class _ShopSetupScreenState extends ConsumerState<ShopSetupScreen> {
                       crossAxisCount: 2,
                       mainAxisSpacing: AppSpacing.md,
                       crossAxisSpacing: AppSpacing.md,
-                      childAspectRatio: 2.35,
+                      childAspectRatio: 2.0,
                     ),
                     itemBuilder: (context, index) {
                       final type = ShopType.values[index];

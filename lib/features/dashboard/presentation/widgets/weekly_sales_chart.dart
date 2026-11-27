@@ -56,7 +56,7 @@ class WeeklySalesChart extends StatelessWidget {
                     child: Text(
                       days[idx],
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
                       ),
@@ -71,14 +71,14 @@ class WeeklySalesChart extends StatelessWidget {
               spots: spots,
               isCurved: true,
               color: AppColors.primaryPurple,
-              barWidth: 3.2,
+              barWidth: 3,
               dotData: FlDotData(
                 show: true,
                 getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
                   radius: 3.5,
                   color: AppColors.surfaceWhite,
                   strokeWidth: 2.2,
-                  strokeColor: AppColors.primaryPurple,
+                  strokeColor: AppColors.champagneGold,
                 ),
               ),
               belowBarData: BarAreaData(
@@ -87,7 +87,7 @@ class WeeklySalesChart extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.primaryPurple.withValues(alpha: 0.24),
+                    AppColors.primaryPurple.withValues(alpha: 0.16),
                     AppColors.primaryPurple.withValues(alpha: 0.0),
                   ],
                 ),

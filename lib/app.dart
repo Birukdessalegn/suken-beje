@@ -16,7 +16,7 @@ class SukenBejeApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Suken Beje',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.lightThemeForLocale(locale.languageCode),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
