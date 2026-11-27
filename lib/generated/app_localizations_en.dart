@@ -409,4 +409,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapToUploadImage => 'Tap to upload product photo';
+
+  @override
+  String get posTitle => 'Point of Sale';
+
+  @override
+  String get cartTitle => 'Cart';
+
+  @override
+  String get emptyCartTitle => 'Your cart is empty';
+
+  @override
+  String get emptyCartSubtitle => 'Tap products or scan a barcode to add items';
+
+  @override
+  String get subtotalLabel => 'Subtotal';
+
+  @override
+  String get discountLabel => 'Discount (ETB)';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get paymentMethodLabel => 'Payment Method';
+
+  @override
+  String get paymentCash => 'Cash';
+
+  @override
+  String get paymentTelebirr => 'Telebirr';
+
+  @override
+  String get paymentBankTransfer => 'Bank Transfer';
+
+  @override
+  String get paymentOther => 'Other';
+
+  @override
+  String get customerNameLabel => 'Customer Name (Optional)';
+
+  @override
+  String get completeSale => 'Complete Sale';
+
+  @override
+  String get saleCompleted => 'Sale Completed!';
+
+  @override
+  String get receiptTitle => 'Receipt';
+
+  @override
+  String get receiptNumberLabel => 'Receipt #';
+
+  @override
+  String get salesHistory => 'Sales History';
+
+  @override
+  String get noSalesYet => 'No sales recorded yet';
+
+  @override
+  String get refundSale => 'Refund Sale';
+
+  @override
+  String get refundConfirm => 'Refund this sale and restore stock quantities?';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusRefunded => 'Refunded';
+
+  @override
+  String get grossProfitLabel => 'Gross Profit';
+
+  @override
+  String insufficientStockError(String name) {
+    return 'Not enough stock available for $name';
+  }
+
+  @override
+  String itemsCount(int count) {
+    return '$count items';
+  }
 }

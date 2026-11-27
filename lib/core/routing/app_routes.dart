@@ -20,4 +20,8 @@ abstract final class AppRoutes {
   static const String inventoryScan = '/inventory/scan';
   static String inventoryDetail(String productId) => '/inventory/$productId';
   static String inventoryEdit(String productId) => '/inventory/$productId/edit';
+
+  // Sales sub-routes
+  static const String salesHistory = '/sales/history';
+  static String saleReceipt(String saleId) => '/sales/receipt/$saleId';
 }

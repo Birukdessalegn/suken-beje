@@ -78,15 +78,19 @@ service cloud.firestore {
     // Subcollection: shops/{shopId}/sales
     // Document ID: {saleId}
     // Fields:
-    //   - receiptNumber: string|null (optional, 1..64 chars)
+    //   - receiptNumber: string (required, 1..64 chars)
     //   - items: list (required, 1..100 items)
-    //   - totalAmount: number (required, >= 0)
-    //   - discountAmount: number|null (optional, >= 0)
-    //   - paymentMethod: string (required, in ['cash', 'telebirr', 'cbe_birr', 'bank_transfer', 'credit', 'other'])
+    //   - subtotalMinor: int (required, >= 0)
+    //   - discountMinor: int (required, >= 0)
+    //   - totalAmountMinor: int (required, >= 0)
+    //   - totalCogsMinor: int (required, >= 0)
+    //   - grossProfitMinor: int (required)
+    //   - paymentMethod: string (required, in ['cash', 'telebirr', 'bank_transfer', 'other'])
     //   - customerName: string|null (optional, 0..100 chars)
     //   - notes: string|null (optional, 0..500 chars)
     //   - soldBy: string (required, immutable, == request.auth.uid on create)
-    //   - status: string (required, in ['completed', 'voided', 'refunded'])
+    //   - soldByName: string|null (optional, 0..100 chars)
+    //   - status: string (required, in ['completed', 'refunded', 'voided'])
     //   - createdAt: timestamp (required, immutable)
     //   - updatedAt: timestamp (required)
     //
@@ -233,6 +237,10 @@ service cloud.firestore {
         (request.resource.data[field] is string &&
           request.resource.data[field].size() >= 7 &&
           request.resource.data[field].size() <= 20);
+    }
+
+    function isNonNegativeInt(val) {
+      return val is int && val >= 0;
     }
 
     function isNonNegativeNumber(val) {
@@ -399,23 +407,29 @@ service cloud.firestore {
 
     function isValidSale(data) {
       return hasOnlyAllowedFields([
-          'receiptNumber', 'items', 'totalAmount', 'discountAmount',
-          'paymentMethod', 'customerName', 'notes', 'soldBy',
+          'receiptNumber', 'items', 'subtotalMinor', 'discountMinor',
+          'totalAmountMinor', 'totalCogsMinor', 'grossProfitMinor',
+          'paymentMethod', 'customerName', 'notes', 'soldBy', 'soldByName',
           'status', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
-          'items', 'totalAmount', 'paymentMethod', 'soldBy',
-          'status', 'createdAt', 'updatedAt'
+          'receiptNumber', 'items', 'subtotalMinor', 'discountMinor',
+          'totalAmountMinor', 'totalCogsMinor', 'grossProfitMinor',
+          'paymentMethod', 'soldBy', 'status', 'createdAt', 'updatedAt'
         ]) &&
-        isValidOptionalString('receiptNumber', 1, 64) &&
+        validStringLength('receiptNumber', 1, 64) &&
         isValidList(data.items, 1, 100) &&
-        isNonNegativeNumber(data.totalAmount) &&
-        isValidOptionalNonNegativeNumber('discountAmount') &&
-        data.paymentMethod in ['cash', 'telebirr', 'cbe_birr', 'bank_transfer', 'credit', 'other'] &&
+        isNonNegativeInt(data.subtotalMinor) &&
+        isNonNegativeInt(data.discountMinor) &&
+        isNonNegativeInt(data.totalAmountMinor) &&
+        isNonNegativeInt(data.totalCogsMinor) &&
+        data.grossProfitMinor is int &&
+        data.paymentMethod in ['cash', 'telebirr', 'bank_transfer', 'other'] &&
         isValidOptionalString('customerName', 0, 100) &&
         isValidOptionalString('notes', 0, 500) &&
         validStringLength('soldBy', 1, 128) &&
-        data.status in ['completed', 'voided', 'refunded'] &&
+        isValidOptionalString('soldByName', 0, 100) &&
+        data.status in ['completed', 'refunded', 'voided'] &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -597,14 +611,19 @@ service cloud.firestore {
         allow delete: if hasShopRole(shopId, ['owner', 'inventory_manager']);
       }
 
-      // Products: readable by active members; writable only by owner & inventory_manager.
+      // Products: readable by active members; writable by owner & inventory_manager;
+      // sales_person may only update quantity and updatedAt (for atomic POS checkout).
       match /products/{productId} {
         allow read: if isActiveMember(shopId);
         allow create: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
           isValidProduct(request.resource.data);
-        allow update: if hasShopRole(shopId, ['owner', 'inventory_manager']) &&
-          isValidProduct(request.resource.data) &&
-          areImmutableFieldsUnchanged(['createdAt']);
+        allow update: if isValidProduct(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']) && (
+            hasShopRole(shopId, ['owner', 'inventory_manager']) ||
+            (hasShopRole(shopId, ['sales_person']) &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantity', 'updatedAt']) &&
+              isNonNegativeNumber(request.resource.data.quantity))
+          );
         allow delete: if hasShopRole(shopId, ['owner', 'inventory_manager']);
       }
 

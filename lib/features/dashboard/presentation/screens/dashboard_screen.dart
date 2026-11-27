@@ -5,10 +5,13 @@ import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/currency_formatter.dart';
+import 'package:suken_beje/core/utils/date_time_utils.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/dashboard/presentation/widgets/metric_card.dart';
 import 'package:suken_beje/features/dashboard/presentation/widgets/weekly_sales_chart.dart';
 import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
+import 'package:suken_beje/features/sales/domain/entities/sale.dart';
+import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
 import 'package:suken_beje/features/shop_management/domain/entities/shop.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
@@ -31,6 +34,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final activeShop = ref.watch(activeShopProvider);
     final shops = ref.watch(userShopsProvider).valueOrNull ?? const <Shop>[];
     final products = ref.watch(shopProductsProvider).valueOrNull ?? const [];
+    final sales = ref.watch(shopSalesProvider).valueOrNull ?? const <Sale>[];
+    final canViewProfit = ref.watch(canViewProfitProvider);
     final localeCode = Localizations.localeOf(context).languageCode;
 
     final realStockValueMinor = products.fold<int>(
@@ -38,6 +43,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       (sum, p) => sum + p.totalSellingValueMinor,
     );
     final realLowStockCount = products.where((p) => p.isLowStock).length;
+
+    final nowAddis = DateTimeUtils.toAddisAbaba(DateTimeUtils.nowUtc());
+    final completedSales = sales.where((s) => !s.isRefunded).toList();
+    final todaySales = completedSales.where((s) {
+      final t = DateTimeUtils.toAddisAbaba(s.createdAt);
+      return t.year == nowAddis.year &&
+          t.month == nowAddis.month &&
+          t.day == nowAddis.day;
+    }).toList();
+    final todayRevenueMinor = todaySales.fold<int>(
+      0,
+      (sum, s) => sum + s.totalAmountMinor,
+    );
+    final todayGrossProfitMinor = todaySales.fold<int>(
+      0,
+      (sum, s) => sum + s.grossProfitMinor,
+    );
+    final todayProductsSold = todaySales.fold<double>(
+      0,
+      (sum, s) => sum + s.items.fold<double>(0, (iSum, i) => iSum + i.quantity),
+    );
 
     final ownerName = (userProfile?.fullName.isNotEmpty ?? false)
         ? userProfile!.fullName.split(' ').first
@@ -186,27 +212,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     MetricCard(
                       title: l10n.todaysSales,
                       value: CurrencyFormatter.formatEtb(
-                        1245000,
+                        todayRevenueMinor,
                         currencyLabel: l10n.currencyEtb,
                       ),
                       icon: Icons.payments_outlined,
-                      badgeText: 'Sample',
                     ),
                     MetricCard(
                       title: l10n.netProfit,
-                      value: CurrencyFormatter.formatEtb(
-                        328000,
-                        currencyLabel: l10n.currencyEtb,
-                      ),
+                      value: canViewProfit
+                          ? CurrencyFormatter.formatEtb(
+                              todayGrossProfitMinor,
+                              currencyLabel: l10n.currencyEtb,
+                            )
+                          : '••••',
                       icon: Icons.trending_up_rounded,
                       iconColor: AppColors.positiveGreen,
                       iconBgColor: AppColors.positiveGreenBg,
                       valueColor: AppColors.positiveGreen,
-                      badgeText: 'Sample',
                     ),
                     MetricCard(
                       title: l10n.productsSold,
-                      value: '42',
+                      value: todayProductsSold % 1 == 0
+                          ? todayProductsSold.toInt().toString()
+                          : todayProductsSold.toStringAsFixed(1),
                       icon: Icons.shopping_bag_outlined,
                     ),
                     MetricCard(
@@ -459,30 +487,40 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     BuildContext context,
     AppLocalizations l10n,
   ) {
+    final sales = ref.watch(visibleSalesProvider).take(3).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: l10n.recentTransactions),
+        SectionHeader(
+          title: l10n.recentTransactions,
+          actionLabel: l10n.viewDetails,
+          onActionTap: () => context.push(AppRoutes.salesHistory),
+        ),
         const SizedBox(height: AppSpacing.sm),
         _SampleListCard(
-          items: [
-            (
-              'Sale #SAMPLE-104',
-              'Telebirr • Today 11:15 AM',
-              CurrencyFormatter.formatEtb(
-                185000,
-                currencyLabel: l10n.currencyEtb,
-              ),
-            ),
-            (
-              'Sale #SAMPLE-103',
-              'Cash • Today 10:40 AM',
-              CurrencyFormatter.formatEtb(
-                95000,
-                currencyLabel: l10n.currencyEtb,
-              ),
-            ),
-          ],
+          items: sales.isEmpty
+              ? [
+                  (
+                    l10n.noSalesYet,
+                    l10n.newSale,
+                    CurrencyFormatter.formatEtb(
+                      0,
+                      currencyLabel: l10n.currencyEtb,
+                    ),
+                  ),
+                ]
+              : sales
+                  .map(
+                    (s) => (
+                      '${l10n.receiptNumberLabel}${s.receiptNumber}',
+                      '${s.paymentMethod.displayName} • ${DateTimeUtils.formatAddisAbaba(s.createdAt, pattern: 'h:mm a')}',
+                      CurrencyFormatter.formatEtb(
+                        s.totalAmountMinor,
+                        currencyLabel: l10n.currencyEtb,
+                      ),
+                    ),
+                  )
+                  .toList(),
         ),
       ],
     );

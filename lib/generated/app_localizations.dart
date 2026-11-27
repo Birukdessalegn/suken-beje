@@ -865,6 +865,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to upload product photo'**
   String get tapToUploadImage;
+
+  /// No description provided for @posTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Point of Sale'**
+  String get posTitle;
+
+  /// No description provided for @cartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get cartTitle;
+
+  /// No description provided for @emptyCartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get emptyCartTitle;
+
+  /// No description provided for @emptyCartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap products or scan a barcode to add items'**
+  String get emptyCartSubtitle;
+
+  /// No description provided for @subtotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotalLabel;
+
+  /// No description provided for @discountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount (ETB)'**
+  String get discountLabel;
+
+  /// No description provided for @totalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalLabel;
+
+  /// No description provided for @paymentMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get paymentMethodLabel;
+
+  /// No description provided for @paymentCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentCash;
+
+  /// No description provided for @paymentTelebirr.
+  ///
+  /// In en, this message translates to:
+  /// **'Telebirr'**
+  String get paymentTelebirr;
+
+  /// No description provided for @paymentBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Transfer'**
+  String get paymentBankTransfer;
+
+  /// No description provided for @paymentOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get paymentOther;
+
+  /// No description provided for @customerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Name (Optional)'**
+  String get customerNameLabel;
+
+  /// No description provided for @completeSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Sale'**
+  String get completeSale;
+
+  /// No description provided for @saleCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Completed!'**
+  String get saleCompleted;
+
+  /// No description provided for @receiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptTitle;
+
+  /// No description provided for @receiptNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt #'**
+  String get receiptNumberLabel;
+
+  /// No description provided for @salesHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales History'**
+  String get salesHistory;
+
+  /// No description provided for @noSalesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales recorded yet'**
+  String get noSalesYet;
+
+  /// No description provided for @refundSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Sale'**
+  String get refundSale;
+
+  /// No description provided for @refundConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund this sale and restore stock quantities?'**
+  String get refundConfirm;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
+  /// No description provided for @statusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get statusRefunded;
+
+  /// No description provided for @grossProfitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Profit'**
+  String get grossProfitLabel;
+
+  /// No description provided for @insufficientStockError.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock available for {name}'**
+  String insufficientStockError(String name);
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String itemsCount(int count);
 }
 
 class _AppLocalizationsDelegate

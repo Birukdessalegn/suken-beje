@@ -402,4 +402,86 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get tapToUploadImage => 'የዕቃ ፎቶ ለመጫን ይንኩ';
+
+  @override
+  String get posTitle => 'የሽያጭ መመዝገቢያ (POS)';
+
+  @override
+  String get cartTitle => 'ቅርጫት';
+
+  @override
+  String get emptyCartTitle => 'ቅርጫቱ ባዶ ነው';
+
+  @override
+  String get emptyCartSubtitle => 'ለመጨመር ዕቃዎችን ይንኩ ወይም ባርኮድ ስካን ያድርጉ';
+
+  @override
+  String get subtotalLabel => 'ንዑስ ድምር';
+
+  @override
+  String get discountLabel => 'ቅናሽ (ብር)';
+
+  @override
+  String get totalLabel => 'ጠቅላላ ድምር';
+
+  @override
+  String get paymentMethodLabel => 'የክፍያ ዘዴ';
+
+  @override
+  String get paymentCash => 'ጥሬ ገንዘብ';
+
+  @override
+  String get paymentTelebirr => 'ቴሌብር (Telebirr)';
+
+  @override
+  String get paymentBankTransfer => 'የባንክ ዝውውር';
+
+  @override
+  String get paymentOther => 'ሌላ';
+
+  @override
+  String get customerNameLabel => 'የደንበኛ ስም (አማራጭ)';
+
+  @override
+  String get completeSale => 'ሽያጭ አጠናቅቅ';
+
+  @override
+  String get saleCompleted => 'ሽያጩ ተጠናቋል!';
+
+  @override
+  String get receiptTitle => 'ደረሰኝ';
+
+  @override
+  String get receiptNumberLabel => 'የደረሰኝ ቁጥር';
+
+  @override
+  String get salesHistory => 'የሽያጭ ታሪክ';
+
+  @override
+  String get noSalesYet => 'እስካሁን ምንም ሽያጭ አልተመዘገበም';
+
+  @override
+  String get refundSale => 'ተመላሽ አድርግ';
+
+  @override
+  String get refundConfirm => 'ይህን ሽያጭ መመለስ እና የዕቃውን ብዛት ወደ መጋዘን መመለስ ይፈልጋሉ?';
+
+  @override
+  String get statusCompleted => 'ተጠናቋል';
+
+  @override
+  String get statusRefunded => 'ተመላሽ ሆኗል';
+
+  @override
+  String get grossProfitLabel => 'ጠቅላላ ትርፍ';
+
+  @override
+  String insufficientStockError(String name) {
+    return 'ለ $name በቂ ዕቃ በመጋዘን የለም';
+  }
+
+  @override
+  String itemsCount(int count) {
+    return '$count ዕቃዎች';
+  }
 }

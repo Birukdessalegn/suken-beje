@@ -155,5 +155,45 @@
   "save": "Save",
   "delete": "Delete",
   "productImageLabel": "Product Image (Optional)",
-  "tapToUploadImage": "Tap to upload product photo"
+  "tapToUploadImage": "Tap to upload product photo",
+  "posTitle": "Point of Sale",
+  "cartTitle": "Cart",
+  "emptyCartTitle": "Your cart is empty",
+  "emptyCartSubtitle": "Tap products or scan a barcode to add items",
+  "subtotalLabel": "Subtotal",
+  "discountLabel": "Discount (ETB)",
+  "totalLabel": "Total",
+  "paymentMethodLabel": "Payment Method",
+  "paymentCash": "Cash",
+  "paymentTelebirr": "Telebirr",
+  "paymentBankTransfer": "Bank Transfer",
+  "paymentOther": "Other",
+  "customerNameLabel": "Customer Name (Optional)",
+  "completeSale": "Complete Sale",
+  "saleCompleted": "Sale Completed!",
+  "receiptTitle": "Receipt",
+  "receiptNumberLabel": "Receipt #",
+  "salesHistory": "Sales History",
+  "noSalesYet": "No sales recorded yet",
+  "refundSale": "Refund Sale",
+  "refundConfirm": "Refund this sale and restore stock quantities?",
+  "statusCompleted": "Completed",
+  "statusRefunded": "Refunded",
+  "grossProfitLabel": "Gross Profit",
+  "insufficientStockError": "Not enough stock available for {name}",
+  "@insufficientStockError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsCount": "{count} items",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

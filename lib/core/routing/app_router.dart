@@ -13,6 +13,10 @@ import 'package:suken_beje/features/inventory/presentation/screens/product_detai
 import 'package:suken_beje/features/inventory/presentation/screens/product_form_screen.dart';
 import 'package:suken_beje/features/onboarding/presentation/screens/owner_profile_screen.dart';
 import 'package:suken_beje/features/onboarding/presentation/screens/shop_setup_screen.dart';
+import 'package:suken_beje/features/sales/domain/entities/sale.dart';
+import 'package:suken_beje/features/sales/presentation/screens/pos_screen.dart';
+import 'package:suken_beje/features/sales/presentation/screens/receipt_screen.dart';
+import 'package:suken_beje/features/sales/presentation/screens/sales_history_screen.dart';
 import 'package:suken_beje/features/settings/presentation/screens/more_screen.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/main_shell_scaffold.dart';
@@ -109,11 +113,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.sales,
-                builder: (context, state) => _MilestonePlaceholderScreen(
-                  titleBuilder: (l10n) => l10n.navSales,
-                  icon: Icons.point_of_sale_outlined,
-                  milestoneLabel: 'Milestone 3: Point of Sale & Sales History',
-                ),
+                builder: (context, state) => const PosScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'history',
+                    builder: (context, state) => const SalesHistoryScreen(),
+                  ),
+                  GoRoute(
+                    path: 'receipt/:saleId',
+                    builder: (context, state) => ReceiptScreen(
+                      saleId: state.pathParameters['saleId']!,
+                      initialSale: state.extra as Sale?,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
