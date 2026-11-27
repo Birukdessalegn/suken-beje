@@ -16,6 +16,7 @@ import 'package:suken_beje/features/shop_management/domain/entities/shop.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
+import 'package:suken_beje/shared/widgets/shop_illustration.dart';
 import 'package:suken_beje/shared/widgets/suken_logo.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -79,8 +80,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           todayRevenueMinor,
           currencyLabel: l10n.currencyEtb,
         ),
-        icon: Icons.payments_outlined,
-        accentGold: true,
+        icon: Icons.shopping_cart_outlined,
+        backgroundColor: const Color(0xFFF3EEFF),
+        iconCircleColor: AppColors.primaryPurple,
+        sparklineColor: const Color(0xFFB5A1EB),
+        sparklinePoints: _sparklineFromDaily(
+          _computeWeeklySalesEtb(completedSales, thisWeek: true),
+        ),
       ),
       MetricCard(
         title: l10n.netProfit,
@@ -90,17 +96,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 currencyLabel: l10n.currencyEtb,
               )
             : '••••',
-        icon: Icons.trending_up_rounded,
-        iconColor: AppColors.positiveGreen,
-        iconBgColor: AppColors.positiveGreenBg,
-        valueColor: AppColors.positiveGreen,
+        icon: Icons.monetization_on_outlined,
+        backgroundColor: const Color(0xFFFDF6E3),
+        iconCircleColor: AppColors.champagneGold,
+        iconColor: AppColors.textDarkNavy,
+        sparklineColor: const Color(0xFFE7CA86),
+        sparklinePoints: const [0.45, 0.7, 0.65, 0.95],
       ),
       MetricCard(
         title: l10n.productsSold,
         value: todayProductsSold % 1 == 0
             ? todayProductsSold.toInt().toString()
             : todayProductsSold.toStringAsFixed(1),
-        icon: Icons.shopping_bag_outlined,
+        icon: Icons.inventory_2_outlined,
+        backgroundColor: const Color(0xFFEBF9F1),
+        iconCircleColor: AppColors.positiveGreen,
+        sparklineColor: const Color(0xFF9ADBB9),
+        sparklinePoints: const [0.5, 0.6, 0.8, 0.9],
       ),
       MetricCard(
         title: l10n.stockValue,
@@ -108,323 +120,471 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           products.isEmpty ? 0 : realStockValueMinor,
           currencyLabel: l10n.currencyEtb,
         ),
-        icon: Icons.inventory_2_outlined,
+        icon: Icons.warehouse_outlined,
+        backgroundColor: const Color(0xFFF2EFFA),
+        iconCircleColor: AppColors.secondaryPurple,
+        sparklineColor: const Color(0xFFB9A8E3),
+        sparklinePoints: const [0.6, 0.55, 0.75, 0.85],
       ),
     ];
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.xxxl,
-          ),
-          child: ResponsiveContainer(
-            maxWidth: 960,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Elegant Shop Header
-                Row(
-                  children: [
-                    const SukenLogo(size: 46),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _showShopSwitcher(
-                          context,
-                          shops,
-                          activeShop,
-                          localeCode,
-                        ),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.helloGreeting(ownerName),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Curved Purple Gradient Brand Header
+            ClipPath(
+              clipper: _CurvedHeaderClipper(),
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: AppColors.brandGradient,
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: ResponsiveContainer(
+                    maxWidth: 960,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.xl,
+                        AppSpacing.md,
+                        AppSpacing.xl,
+                        36,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const SukenLogo(size: 54, inverted: true),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Flexible(
-                                  child: Text(
-                                    activeShop?.name ?? 'My Shop',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style:
-                                        Theme.of(context).textTheme.titleLarge,
+                                Text(
+                                  l10n.appNameAmharic,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
                                   ),
                                 ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  size: 20,
-                                  color: AppColors.primaryPurple,
+                                const Text(
+                                  'Suken Beje',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                Text(
+                                  l10n.appTagline,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: AppColors.champagneGold
+                                        .withValues(alpha: 0.95),
+                                    fontStyle: FontStyle.italic,
+                                  ),
                                 ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    IconButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.comingSoonMilestone)),
-                        );
-                      },
-                      icon: const Icon(Icons.notifications_outlined),
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.surfaceWhite,
-                        foregroundColor: AppColors.textDarkNavy,
-                        side: const BorderSide(color: AppColors.borderLight),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: AppSpacing.xl),
-
-                // 4 Financial Metric Cards (overflow-proof intrinsic rows)
-                if (isWide)
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < metricCards.length; i++) ...[
-                          Expanded(child: metricCards[i]),
-                          if (i < metricCards.length - 1)
-                            const SizedBox(width: AppSpacing.md),
-                        ],
-                      ],
-                    ),
-                  )
-                else ...[
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: metricCards[0]),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(child: metricCards[1]),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: metricCards[2]),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(child: metricCards[3]),
-                      ],
-                    ),
-                  ),
-                ],
-
-                const SizedBox(height: AppSpacing.xxl),
-
-                // Quick Actions
-                SectionHeader(title: l10n.quickActions),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _QuickActionCard(
-                        icon: Icons.point_of_sale_rounded,
-                        label: l10n.newSale,
-                        isPrimary: true,
-                        onTap: () => context.go(AppRoutes.sales),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: _QuickActionCard(
-                        icon: Icons.add_box_outlined,
-                        label: l10n.addProduct,
-                        onTap: () => context.push(AppRoutes.inventoryAdd),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: _QuickActionCard(
-                        icon: Icons.bar_chart_rounded,
-                        label: l10n.viewReports,
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l10n.comingSoonMilestone)),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: AppSpacing.xxl),
-
-                // Weekly Sales Analytics Card
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceWhite,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                    border: Border.all(color: AppColors.borderLight),
-                    boxShadow: AppShadows.card,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            l10n.weeklySalesTrend,
-                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          SegmentedButton<bool>(
-                            showSelectedIcon: false,
-                            segments: [
-                              ButtonSegment(
-                                value: true,
-                                label: Text(
-                                  l10n.thisWeek,
-                                  style: const TextStyle(fontSize: 11.5),
+                          const SizedBox(width: AppSpacing.sm),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              IconButton(
+                                onPressed: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.comingSoonMilestone),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.notifications_none_rounded,
+                                  color: Colors.white,
                                 ),
+                                visualDensity: VisualDensity.compact,
                               ),
-                              ButtonSegment(
-                                value: false,
-                                label: Text(
-                                  l10n.lastWeek,
-                                  style: const TextStyle(fontSize: 11.5),
+                              InkWell(
+                                onTap: () => _showShopSwitcher(
+                                  context,
+                                  shops,
+                                  activeShop,
+                                  localeCode,
+                                ),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.pill),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.pill),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        activeShop?.shopType.icon ??
+                                            Icons.storefront_rounded,
+                                        size: 15,
+                                        color: AppColors.primaryPurple,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      ConstrainedBox(
+                                        constraints:
+                                            const BoxConstraints(maxWidth: 110),
+                                        child: Text(
+                                          activeShop?.name ?? 'My Shop',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textDarkNavy,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      const Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 17,
+                                        color: AppColors.textDarkNavy,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
-                            selected: {_showThisWeek},
-                            onSelectionChanged: (s) {
-                              setState(() => _showThisWeek = s.first);
-                            },
-                            style: const ButtonStyle(
-                              visualDensity: VisualDensity.compact,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Body Content on Pure White
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.sm,
+                AppSpacing.xl,
+                AppSpacing.xxxl,
+              ),
+              child: ResponsiveContainer(
+                maxWidth: 960,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Greeting + Shop Illustration Row
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${l10n.helloGreeting(ownerName)} 👋',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                activeShop?.shopType
+                                        .localizedName(localeCode) ??
+                                    '',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        const ShopIllustration(height: 76),
+                      ],
+                    ),
+
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // 2x2 Soft-Tinted Metric Cards
+                    if (isWide)
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < metricCards.length; i++) ...[
+                              Expanded(child: metricCards[i]),
+                              if (i < metricCards.length - 1)
+                                const SizedBox(width: AppSpacing.md),
+                            ],
+                          ],
+                        ),
+                      )
+                    else ...[
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(child: metricCards[0]),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(child: metricCards[1]),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(child: metricCards[2]),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(child: metricCards[3]),
+                          ],
+                        ),
+                      ),
+                    ],
+
+                    const SizedBox(height: AppSpacing.xl),
+
+                    // Sales Trend Card
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceWhite,
+                        borderRadius: BorderRadius.circular(AppRadius.xl),
+                        border: Border.all(color: AppColors.borderLight),
+                        boxShadow: AppShadows.card,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.bar_chart_rounded,
+                                color: AppColors.primaryPurple,
+                                size: 22,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  l10n.weeklySalesTrend,
+                                  style:
+                                      Theme.of(context).textTheme.titleMedium,
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () => setState(
+                                  () => _showThisWeek = !_showThisWeek,
+                                ),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.pill),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceLightPurple,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.pill),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _showThisWeek
+                                            ? l10n.thisWeek
+                                            : l10n.lastWeek,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.primaryPurple,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      const Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 16,
+                                        color: AppColors.primaryPurple,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          WeeklySalesChart(
+                            dailySalesEtb: _computeWeeklySalesEtb(
+                              completedSales,
+                              thisWeek: _showThisWeek,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                      WeeklySalesChart(
-                        dailySalesEtb: _computeWeeklySalesEtb(
-                          completedSales,
-                          thisWeek: _showThisWeek,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: AppSpacing.lg),
-
-                // Low-stock Warning Banner
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceWhite,
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                    border: Border.all(
-                      color: realLowStockCount > 0
-                          ? AppColors.warningOrange.withValues(alpha: 0.5)
-                          : AppColors.borderLight,
                     ),
-                    boxShadow: AppShadows.card,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.warningOrangeBg,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                        ),
-                        child: const Icon(
-                          Icons.warning_amber_rounded,
-                          color: AppColors.warningOrange,
+
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // Low-stock Warning Banner
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF6E2),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        border: Border.all(
+                          color:
+                              AppColors.warningOrange.withValues(alpha: 0.35),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.lowStockAlertTitle,
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.warning_amber_rounded,
+                            color: AppColors.warningOrange,
+                            size: 28,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.lowStockAlertTitle,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textDarkNavy,
+                                  ),
+                                ),
+                                Text(
+                                  l10n.lowStockAlertSubtitle(realLowStockCount),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          OutlinedButton(
+                            onPressed: () => context.go(AppRoutes.inventory),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: Size.zero,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              backgroundColor: AppColors.surfaceWhite,
+                              side: const BorderSide(
+                                color: AppColors.borderLight,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.pill),
+                              ),
+                            ),
+                            child: Text(
+                              '${l10n.viewDetails} →',
                               style: const TextStyle(
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textDarkNavy,
                               ),
                             ),
-                            Text(
-                              l10n.lowStockAlertSubtitle(realLowStockCount),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      TextButton(
-                        onPressed: () => context.go(AppRoutes.inventory),
-                        child: Text(
-                          l10n.viewDetails,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryPurple,
+                    ),
+
+                    const SizedBox(height: AppSpacing.xl),
+
+                    // Best-Selling Products & Recent Sales
+                    if (isWide)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _buildBestSellingSection(
+                              context,
+                              l10n,
+                              completedSales,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.lg),
+                          Expanded(
+                            child: _buildRecentSalesSection(context, l10n),
+                          ),
+                        ],
+                      )
+                    else ...[
+                      _buildBestSellingSection(context, l10n, completedSales),
+                      const SizedBox(height: AppSpacing.lg),
+                      _buildRecentSalesSection(context, l10n),
+                    ],
+
+                    const SizedBox(height: AppSpacing.xl),
+
+                    // Quick Actions Pill Row
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _QuickActionPill(
+                            icon: Icons.shopping_cart_outlined,
+                            label: l10n.newSale,
+                            isPrimary: true,
+                            onTap: () => context.go(AppRoutes.sales),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: AppSpacing.xxl),
-
-                // Best-Selling Products & Recent Sales
-                if (isWide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _buildBestSellingSection(
-                          context,
-                          l10n,
-                          completedSales,
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: _QuickActionPill(
+                            icon: Icons.add_box_outlined,
+                            label: l10n.addProduct,
+                            onTap: () => context.push(AppRoutes.inventoryAdd),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.lg),
-                      Expanded(
-                        child: _buildRecentSalesSection(context, l10n),
-                      ),
-                    ],
-                  )
-                else ...[
-                  _buildBestSellingSection(context, l10n, completedSales),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildRecentSalesSection(context, l10n),
-                ],
-              ],
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: _QuickActionPill(
+                            icon: Icons.bar_chart_rounded,
+                            label: l10n.viewReports,
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.comingSoonMilestone),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
+  }
+
+  List<double> _sparklineFromDaily(List<double> daily) {
+    final hasNonZero = daily.any((v) => v > 0);
+    if (!hasNonZero) return const [0.4, 0.65, 0.55, 0.95];
+    return daily.take(4).toList();
   }
 
   List<double> _computeWeeklySalesEtb(
@@ -477,37 +637,35 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ..sort((a, b) => b.revenueMinor.compareTo(a.revenueMinor));
     final displayItems = topItems.take(3).toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l10n.bestSellingProducts),
-        const SizedBox(height: AppSpacing.sm),
-        _DashboardListCard(
-          items: displayItems.isEmpty
-              ? [
-                  (
-                    l10n.noSalesYet,
-                    l10n.newSale,
-                    CurrencyFormatter.formatEtb(
-                      0,
-                      currencyLabel: l10n.currencyEtb,
-                    ),
+    return _SectionCard(
+      title: l10n.bestSellingProducts,
+      icon: Icons.star_rounded,
+      iconColor: AppColors.champagneGold,
+      actionLabel: l10n.viewDetails,
+      onActionTap: () => context.go(AppRoutes.inventory),
+      items: displayItems.isEmpty
+          ? [
+              (
+                l10n.noSalesYet,
+                l10n.newSale,
+                CurrencyFormatter.formatEtb(
+                  0,
+                  currencyLabel: l10n.currencyEtb,
+                ),
+              ),
+            ]
+          : displayItems
+              .map(
+                (e) => (
+                  e.name,
+                  '${e.qty % 1 == 0 ? e.qty.toInt() : e.qty.toStringAsFixed(1)} sold',
+                  CurrencyFormatter.formatEtb(
+                    e.revenueMinor,
+                    currencyLabel: l10n.currencyEtb,
                   ),
-                ]
-              : displayItems
-                  .map(
-                    (e) => (
-                      e.name,
-                      '${e.qty % 1 == 0 ? e.qty.toInt() : e.qty.toStringAsFixed(1)} sold',
-                      CurrencyFormatter.formatEtb(
-                        e.revenueMinor,
-                        currencyLabel: l10n.currencyEtb,
-                      ),
-                    ),
-                  )
-                  .toList(),
-        ),
-      ],
+                ),
+              )
+              .toList(),
     );
   }
 
@@ -516,41 +674,35 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     AppLocalizations l10n,
   ) {
     final sales = ref.watch(visibleSalesProvider).take(3).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: l10n.recentTransactions,
-          actionLabel: l10n.viewDetails,
-          onActionTap: () => context.push(AppRoutes.salesHistory),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _DashboardListCard(
-          items: sales.isEmpty
-              ? [
-                  (
-                    l10n.noSalesYet,
-                    l10n.newSale,
-                    CurrencyFormatter.formatEtb(
-                      0,
-                      currencyLabel: l10n.currencyEtb,
-                    ),
+    return _SectionCard(
+      title: l10n.recentTransactions,
+      icon: Icons.history_rounded,
+      iconColor: AppColors.primaryPurple,
+      actionLabel: l10n.viewDetails,
+      onActionTap: () => context.push(AppRoutes.salesHistory),
+      items: sales.isEmpty
+          ? [
+              (
+                l10n.noSalesYet,
+                l10n.newSale,
+                CurrencyFormatter.formatEtb(
+                  0,
+                  currencyLabel: l10n.currencyEtb,
+                ),
+              ),
+            ]
+          : sales
+              .map(
+                (s) => (
+                  '${l10n.receiptNumberLabel}${s.receiptNumber}',
+                  '${s.paymentMethod.displayName} • ${DateTimeUtils.formatAddisAbaba(s.createdAt, pattern: 'h:mm a')}',
+                  CurrencyFormatter.formatEtb(
+                    s.totalAmountMinor,
+                    currencyLabel: l10n.currencyEtb,
                   ),
-                ]
-              : sales
-                  .map(
-                    (s) => (
-                      '${l10n.receiptNumberLabel}${s.receiptNumber}',
-                      '${s.paymentMethod.displayName} • ${DateTimeUtils.formatAddisAbaba(s.createdAt, pattern: 'h:mm a')}',
-                      CurrencyFormatter.formatEtb(
-                        s.totalAmountMinor,
-                        currencyLabel: l10n.currencyEtb,
-                      ),
-                    ),
-                  )
-                  .toList(),
-        ),
-      ],
+                ),
+              )
+              .toList(),
     );
   }
 
@@ -627,8 +779,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 }
 
-class _QuickActionCard extends StatelessWidget {
-  const _QuickActionCard({
+class _CurvedHeaderClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path()
+      ..lineTo(0, size.height - 22)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        size.height + 14,
+        size.width,
+        size.height - 22,
+      )
+      ..lineTo(size.width, 0)
+      ..close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _QuickActionPill extends StatelessWidget {
+  const _QuickActionPill({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -644,35 +816,38 @@ class _QuickActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: Container(
         padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.lg,
+          vertical: 13,
           horizontal: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: isPrimary ? AppColors.primaryPurple : AppColors.surfaceWhite,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border:
-              isPrimary ? null : Border.all(color: AppColors.borderLight),
+          gradient: isPrimary ? AppColors.brandGradient : null,
+          color: isPrimary ? null : AppColors.surfaceWhite,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: isPrimary ? null : Border.all(color: AppColors.borderLight),
           boxShadow: AppShadows.card,
         ),
-        child: Column(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               icon,
-              color: isPrimary ? AppColors.champagneGold : AppColors.primaryPurple,
+              size: 18,
+              color: isPrimary ? Colors.white : AppColors.primaryPurple,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: isPrimary ? Colors.white : AppColors.textDarkNavy,
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: isPrimary ? Colors.white : AppColors.textDarkNavy,
+                ),
               ),
             ),
           ],
@@ -682,14 +857,27 @@ class _QuickActionCard extends StatelessWidget {
   }
 }
 
-class _DashboardListCard extends StatelessWidget {
-  const _DashboardListCard({required this.items});
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({
+    required this.title,
+    required this.icon,
+    required this.iconColor,
+    required this.actionLabel,
+    required this.onActionTap,
+    required this.items,
+  });
 
+  final String title;
+  final IconData icon;
+  final Color iconColor;
+  final String actionLabel;
+  final VoidCallback onActionTap;
   final List<(String title, String subtitle, String trailing)> items;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -697,34 +885,87 @@ class _DashboardListCard extends StatelessWidget {
         boxShadow: AppShadows.card,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: iconColor),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontSize: 14.5,
+                      ),
+                ),
+              ),
+              InkWell(
+                onTap: onActionTap,
+                child: Text(
+                  '$actionLabel →',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryPurple,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
           for (var i = 0; i < items.length; i++) ...[
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.xs,
-              ),
-              title: Text(
-                items[i].$1,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14.5,
-                ),
-              ),
-              subtitle: Text(
-                items[i].$2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5),
-              ),
-              trailing: Text(
-                items[i].$3,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textDarkNavy,
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          items[i].$1,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13.5,
+                            color: AppColors.textDarkNavy,
+                          ),
+                        ),
+                        Text(
+                          items[i].$2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceLightPurple,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      items[i].$3,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryPurple,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             if (i < items.length - 1)

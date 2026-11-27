@@ -7,6 +7,7 @@ import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
+import 'package:suken_beje/features/team/presentation/widgets/pending_invitations_banner.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/app_buttons.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
@@ -67,6 +68,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const PendingInvitationsBanner(),
               // User Profile Summary
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),

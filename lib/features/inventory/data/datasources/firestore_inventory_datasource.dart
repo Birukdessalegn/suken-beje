@@ -192,14 +192,17 @@ class FirestoreInventoryDataSource {
     }
     Query<Map<String, dynamic>> query = _movementsRef(shopId);
     if (productId != null) {
-      query = query.where('productId', isEqualTo: productId);
+      query = query.where('productId', isEqualTo: productId).limit(100);
+    } else {
+      query = query.orderBy('createdAt', descending: true).limit(100);
     }
-    return query.orderBy('createdAt', descending: true).limit(100).snapshots().map(
+    return query.snapshots().map(
           (snap) => snap.docs
               .map(
                 (doc) => StockMovementModel.fromFirestore(doc, shopId: shopId),
               )
-              .toList(),
+              .toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
         );
   }
 

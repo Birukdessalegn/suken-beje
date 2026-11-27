@@ -18,9 +18,8 @@ import 'package:suken_beje/features/sales/presentation/screens/pos_screen.dart';
 import 'package:suken_beje/features/sales/presentation/screens/receipt_screen.dart';
 import 'package:suken_beje/features/sales/presentation/screens/sales_history_screen.dart';
 import 'package:suken_beje/features/settings/presentation/screens/more_screen.dart';
-import 'package:suken_beje/generated/app_localizations.dart';
+import 'package:suken_beje/features/team/presentation/screens/team_screen.dart';
 import 'package:suken_beje/shared/widgets/main_shell_scaffold.dart';
-import 'package:suken_beje/shared/widgets/state_widgets.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -134,11 +133,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.team,
-                builder: (context, state) => _MilestonePlaceholderScreen(
-                  titleBuilder: (l10n) => l10n.navTeam,
-                  icon: Icons.groups_outlined,
-                  milestoneLabel: 'Milestone 4: Team Management & Permissions',
-                ),
+                builder: (context, state) => const TeamScreen(),
               ),
             ],
           ),
@@ -155,28 +150,3 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-class _MilestonePlaceholderScreen extends StatelessWidget {
-  const _MilestonePlaceholderScreen({
-    required this.titleBuilder,
-    required this.icon,
-    required this.milestoneLabel,
-  });
-
-  final String Function(AppLocalizations l10n) titleBuilder;
-  final IconData icon;
-  final String milestoneLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(titleBuilder(l10n))),
-      body: EmptyStateWidget(
-        title: titleBuilder(l10n),
-        subtitle: '${l10n.comingSoonMilestone}\n($milestoneLabel)',
-        icon: icon,
-      ),
-    );
-  }
-}

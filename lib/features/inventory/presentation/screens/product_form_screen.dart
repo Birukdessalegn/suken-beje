@@ -40,6 +40,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _minStockController = TextEditingController(text: '5');
   final _barcodeController = TextEditingController();
 
+  static const String _otherSentinel = '__other__';
+
+  final _customCategoryController = TextEditingController();
+  final _customUnitController = TextEditingController();
+
   String? _selectedCategoryId;
   String _selectedCategoryName = 'General';
   String _selectedUnit = 'pcs';
@@ -63,9 +68,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       activeShop?.shopType ?? ShopType.other,
     );
     _selectedUnit = template.suggestedUnits.first;
-    _minStockController.text =
-        (activeShop?.defaultLowStockThreshold ?? template.defaultLowStockThreshold)
-            .toString();
+    _minStockController.text = (activeShop?.defaultLowStockThreshold ??
+            template.defaultLowStockThreshold)
+        .toString();
     for (final attr in template.relevantAttributes) {
       _attributeControllers[attr] = TextEditingController();
     }
@@ -99,7 +104,16 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         _barcodeController.text = product.barcode ?? '';
         _selectedCategoryId = product.categoryId;
         _selectedCategoryName = product.categoryName;
-        _selectedUnit = product.unit;
+        final activeShop = ref.read(activeShopProvider);
+        final tpl = ShopTypeConfig.getTemplate(
+          activeShop?.shopType ?? ShopType.other,
+        );
+        if (tpl.suggestedUnits.contains(product.unit)) {
+          _selectedUnit = product.unit;
+        } else {
+          _selectedUnit = _otherSentinel;
+          _customUnitController.text = product.unit;
+        }
         _expiryDate = product.expiryDate;
         _existingImageUrl = product.imageUrl;
         _variants
@@ -125,6 +139,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     _quantityController.dispose();
     _minStockController.dispose();
     _barcodeController.dispose();
+    _customCategoryController.dispose();
+    _customUnitController.dispose();
     for (final c in _attributeControllers.values) {
       c.dispose();
     }
@@ -276,6 +292,23 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         }
       });
 
+      String finalCategoryId = _selectedCategoryId ?? 'general';
+      String finalCategoryName = _selectedCategoryName;
+      if (finalCategoryId == _otherSentinel) {
+        final customCatName = _customCategoryController.text.trim();
+        final createdCat =
+            await ref.read(categoryRepositoryProvider).createCategory(
+                  shopId: shop.id,
+                  name: customCatName,
+                );
+        finalCategoryId = createdCat.id;
+        finalCategoryName = createdCat.name;
+      }
+
+      final finalUnit = _selectedUnit == _otherSentinel
+          ? _customUnitController.text.trim()
+          : _selectedUnit;
+
       final now = DateTimeUtils.nowUtc();
       final product = Product(
         id: productId,
@@ -284,8 +317,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         sku: _skuController.text.trim().isEmpty
             ? null
             : _skuController.text.trim(),
-        categoryId: _selectedCategoryId ?? 'general',
-        categoryName: _selectedCategoryName,
+        categoryId: finalCategoryId,
+        categoryName: finalCategoryName,
         brand: _brandController.text.trim().isEmpty
             ? null
             : _brandController.text.trim(),
@@ -293,7 +326,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         sellingPriceMinor: CurrencyFormatter.toMinorUnits(sellMajor),
         quantity: qty,
         minStock: minStock,
-        unit: _selectedUnit,
+        unit: finalUnit,
         imageUrl: imageUrl,
         barcode: _barcodeController.text.trim().isEmpty
             ? null
@@ -325,7 +358,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final categories = ref.watch(shopCategoriesProvider).valueOrNull ?? const [];
+    final categories =
+        ref.watch(shopCategoriesProvider).valueOrNull ?? const [];
     final activeShop = ref.watch(activeShopProvider);
     final template = ShopTypeConfig.getTemplate(
       activeShop?.shopType ?? ShopType.other,
@@ -425,27 +459,39 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                             : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      if (categories.isNotEmpty)
+                      if (categories.isNotEmpty) ...[
                         DropdownButtonFormField<String>(
-                          initialValue: categories.any(
-                            (c) => c.id == _selectedCategoryId,
-                          )
-                              ? _selectedCategoryId
-                              : categories.first.id,
+                          initialValue: _selectedCategoryId == _otherSentinel
+                              ? _otherSentinel
+                              : (categories.any(
+                                  (c) => c.id == _selectedCategoryId,
+                                )
+                                  ? _selectedCategoryId
+                                  : categories.first.id),
                           decoration:
                               InputDecoration(labelText: l10n.categoryLabel),
-                          items: categories
-                              .map(
-                                (c) => DropdownMenuItem(
-                                  value: c.id,
-                                  child: Text(c.name),
-                                ),
-                              )
-                              .toList(),
+                          items: [
+                            ...categories.map(
+                              (c) => DropdownMenuItem(
+                                value: c.id,
+                                child: Text(c.name),
+                              ),
+                            ),
+                            const DropdownMenuItem(
+                              value: _otherSentinel,
+                              child: Text('Other (Write your own)'),
+                            ),
+                          ],
                           onChanged: _isSaving
                               ? null
                               : (val) {
                                   if (val == null) return;
+                                  if (val == _otherSentinel) {
+                                    setState(() {
+                                      _selectedCategoryId = _otherSentinel;
+                                    });
+                                    return;
+                                  }
                                   final match =
                                       categories.firstWhere((c) => c.id == val);
                                   setState(() {
@@ -454,6 +500,23 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                   });
                                 },
                         ),
+                        if (_selectedCategoryId == _otherSentinel) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          CustomTextField(
+                            controller: _customCategoryController,
+                            enabled: !_isSaving,
+                            labelText: 'Custom Category Name',
+                            textCapitalization: TextCapitalization.words,
+                            validator: (v) {
+                              if (_selectedCategoryId == _otherSentinel &&
+                                  (v == null || v.trim().isEmpty)) {
+                                return 'Please enter a category name';
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
+                      ],
                       const SizedBox(height: AppSpacing.md),
                       Row(
                         children: [
@@ -576,16 +639,43 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: AppSpacing.sm,
-                        children: template.suggestedUnits.map((unit) {
-                          return ChoiceChip(
-                            selected: _selectedUnit == unit,
-                            label: Text(unit),
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          ...template.suggestedUnits.map((unit) {
+                            return ChoiceChip(
+                              selected: _selectedUnit == unit,
+                              label: Text(unit),
+                              onSelected: _isSaving
+                                  ? null
+                                  : (_) => setState(() => _selectedUnit = unit),
+                            );
+                          }),
+                          ChoiceChip(
+                            selected: _selectedUnit == _otherSentinel,
+                            label: const Text('Other'),
                             onSelected: _isSaving
                                 ? null
-                                : (_) => setState(() => _selectedUnit = unit),
-                          );
-                        }).toList(),
+                                : (_) => setState(
+                                      () => _selectedUnit = _otherSentinel,
+                                    ),
+                          ),
+                        ],
                       ),
+                      if (_selectedUnit == _otherSentinel) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        CustomTextField(
+                          controller: _customUnitController,
+                          enabled: !_isSaving,
+                          labelText: 'Custom Unit (e.g. dozen, tray, sack)',
+                          validator: (v) {
+                            if (_selectedUnit == _otherSentinel &&
+                                (v == null || v.trim().isEmpty)) {
+                              return 'Please enter a unit of measurement';
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.md),
 
                       // Barcode & Scan
@@ -615,7 +705,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       // Expiry Date
                       OutlinedButton.icon(
                         onPressed: _isSaving ? null : _pickExpiryDate,
-                        icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                        icon:
+                            const Icon(Icons.calendar_today_outlined, size: 18),
                         label: Text(
                           _expiryDate == null
                               ? l10n.expiryDateLabel
@@ -633,7 +724,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         const SizedBox(height: AppSpacing.sm),
                         ..._attributeControllers.entries.map((entry) {
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                            padding:
+                                const EdgeInsets.only(bottom: AppSpacing.md),
                             child: CustomTextField(
                               controller: entry.value,
                               enabled: !_isSaving,
