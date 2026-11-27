@@ -85,3 +85,5 @@ ui-debug.log*
 *firebase-adminsdk*.json
 .env
 .env.*
+# Widget Preview related
+.widget_preview/

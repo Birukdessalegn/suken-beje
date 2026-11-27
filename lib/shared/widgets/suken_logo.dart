@@ -35,40 +35,40 @@ class SukenLogo extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: EdgeInsets.all(size * 0.12),
-        child: Image.asset(
-          logoAssetPath,
-          width: size,
-          height: size,
-          fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(
-              Icons.storefront_rounded,
-              size: size * 0.52,
-              color: inverted ? AppColors.primaryPurple : Colors.white,
-            ),
-            Positioned(
-              bottom: size * 0.14,
-              right: size * 0.14,
-              child: Container(
-                padding: EdgeInsets.all(size * 0.045),
-                decoration: const BoxDecoration(
-                  color: AppColors.champagneGold,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.check_rounded,
-                  size: size * 0.16,
-                  color: AppColors.textDarkNavy,
+      child: Image.asset(
+        logoAssetPath,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Padding(
+          padding: EdgeInsets.all(size * 0.12),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                Icons.storefront_rounded,
+                size: size * 0.52,
+                color: inverted ? AppColors.primaryPurple : Colors.white,
+              ),
+              Positioned(
+                bottom: size * 0.14,
+                right: size * 0.14,
+                child: Container(
+                  padding: EdgeInsets.all(size * 0.045),
+                  decoration: const BoxDecoration(
+                    color: AppColors.champagneGold,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: size * 0.16,
+                    color: AppColors.textDarkNavy,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
