@@ -113,7 +113,8 @@ abstract final class FinancialCalculator {
         final s = customStart ?? nowAddis;
         final e = customEnd ?? nowAddis;
         localStart = DateTime(s.year, s.month, s.day);
-        localEnd = DateTime(e.year, e.month, e.day).add(const Duration(days: 1));
+        localEnd =
+            DateTime(e.year, e.month, e.day).add(const Duration(days: 1));
     }
 
     return (startUtc: localStart.toUtc(), endUtc: localEnd.toUtc());

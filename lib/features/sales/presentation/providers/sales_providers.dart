@@ -7,6 +7,7 @@ import 'package:suken_beje/features/sales/data/repositories/sales_repository_imp
 import 'package:suken_beje/features/sales/domain/entities/sale.dart';
 import 'package:suken_beje/features/sales/domain/repositories/sales_repository.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
+import 'package:suken_beje/features/sync/presentation/providers/sync_providers.dart';
 
 final firestoreSalesDataSourceProvider =
     Provider<FirestoreSalesDataSource>((ref) {
@@ -14,7 +15,11 @@ final firestoreSalesDataSourceProvider =
 });
 
 final salesRepositoryProvider = Provider<SalesRepository>((ref) {
-  return SalesRepositoryImpl(ref.watch(firestoreSalesDataSourceProvider));
+  return SalesRepositoryImpl(
+    ref.watch(firestoreSalesDataSourceProvider),
+    isOnline: () => ref.read(syncControllerProvider).isOnline,
+    enqueueOffline: (op) => ref.read(syncControllerProvider.notifier).enqueue(op),
+  );
 });
 
 /// Real-time stream of sales for the active shop.
@@ -24,9 +29,17 @@ final shopSalesProvider = StreamProvider<List<Sale>>((ref) {
   return ref.watch(salesRepositoryProvider).watchSales(shop.id);
 });
 
-/// Sales visible to the current user (Sales Person sees only their own sales).
+/// Sales visible to the current user (Sales Person sees only their own sales),
+/// merged with any pending offline sales so receipts & totals update immediately.
 final visibleSalesProvider = Provider<List<Sale>>((ref) {
-  final sales = ref.watch(shopSalesProvider).valueOrNull ?? const [];
+  final syncedSales = ref.watch(shopSalesProvider).valueOrNull ?? const [];
+  final pendingOffline = ref.watch(pendingOfflineSalesProvider);
+  final syncedIds = syncedSales.map((s) => s.id).toSet();
+  final sales = <Sale>[
+    ...pendingOffline.where((s) => !syncedIds.contains(s.id)),
+    ...syncedSales,
+  ];
+
   final member = ref.watch(activeMembershipProvider).valueOrNull;
   final uid = ref.watch(authStateProvider).valueOrNull;
 

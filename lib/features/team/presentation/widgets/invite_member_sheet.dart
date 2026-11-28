@@ -148,32 +148,36 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                for (final role in [
-                  ShopRole.salesPerson,
-                  ShopRole.inventoryManager,
-                  ShopRole.owner,
-                ])
-                  RadioListTile<ShopRole>(
-                    value: role,
-                    groupValue: _selectedRole,
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: Text(
-                      role.displayName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      _roleDescription(role),
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    onChanged: _isSubmitting
-                        ? null
-                        : (val) {
-                            if (val != null) {
-                              setState(() => _selectedRole = val);
-                            }
-                          },
+                RadioGroup<ShopRole>(
+                  groupValue: _selectedRole,
+                  onChanged: (val) {
+                    if (!_isSubmitting && val != null) {
+                      setState(() => _selectedRole = val);
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      for (final role in [
+                        ShopRole.salesPerson,
+                        ShopRole.inventoryManager,
+                        ShopRole.owner,
+                      ])
+                        RadioListTile<ShopRole>(
+                          value: role,
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          title: Text(
+                            role.displayName,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text(
+                            _roleDescription(role),
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                    ],
                   ),
+                ),
                 if (_error != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(

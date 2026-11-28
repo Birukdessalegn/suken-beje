@@ -9,6 +9,7 @@ import 'package:suken_beje/features/categories/presentation/providers/category_p
 import 'package:suken_beje/features/inventory/domain/entities/product.dart';
 import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
+import 'package:suken_beje/shared/widgets/curved_purple_header.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
 import 'package:suken_beje/shared/widgets/state_widgets.dart';
 
@@ -48,17 +49,6 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     final canViewCost = ref.watch(canViewCostPriceProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navInventory),
-        actions: [
-          if (canManage)
-            TextButton.icon(
-              onPressed: () => context.push(AppRoutes.inventoryCategories),
-              icon: const Icon(Icons.category_outlined, size: 18),
-              label: Text(l10n.manageCategories),
-            ),
-        ],
-      ),
       floatingActionButton: canManage
           ? FloatingActionButton.extended(
               onPressed: () => context.push(AppRoutes.inventoryAdd),
@@ -68,10 +58,25 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               label: Text(l10n.addProduct),
             )
           : null,
-      body: ResponsiveContainer(
-        maxWidth: 960,
-        child: Column(
-          children: [
+      body: Column(
+        children: [
+          CurvedPurpleHeader(
+            title: l10n.navInventory,
+            actions: [
+              if (canManage)
+                TextButton.icon(
+                  onPressed: () => context.push(AppRoutes.inventoryCategories),
+                  style: TextButton.styleFrom(foregroundColor: Colors.white),
+                  icon: const Icon(Icons.category_outlined, size: 18),
+                  label: Text(l10n.manageCategories),
+                ),
+            ],
+          ),
+          Expanded(
+            child: ResponsiveContainer(
+              maxWidth: 960,
+              child: Column(
+                children: [
             // Search & Barcode Row
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -221,6 +226,9 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             ),
           ],
         ),
+      ),
+          ),
+        ],
       ),
     );
   }

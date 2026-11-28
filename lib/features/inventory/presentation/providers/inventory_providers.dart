@@ -6,6 +6,7 @@ import 'package:suken_beje/features/inventory/domain/entities/product.dart';
 import 'package:suken_beje/features/inventory/domain/entities/stock_movement.dart';
 import 'package:suken_beje/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
+import 'package:suken_beje/features/sync/presentation/providers/sync_providers.dart';
 
 final firestoreInventoryDataSourceProvider =
     Provider<FirestoreInventoryDataSource>((ref) {
@@ -15,6 +16,8 @@ final firestoreInventoryDataSourceProvider =
 final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) {
   return InventoryRepositoryImpl(
     ref.watch(firestoreInventoryDataSourceProvider),
+    isOnline: () => ref.read(syncControllerProvider).isOnline,
+    enqueueOffline: (op) => ref.read(syncControllerProvider.notifier).enqueue(op),
   );
 });
 

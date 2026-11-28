@@ -14,7 +14,6 @@ import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/app_buttons.dart';
 import 'package:suken_beje/shared/widgets/app_text_fields.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
-import 'package:suken_beje/shared/widgets/shop_illustration.dart';
 import 'package:suken_beje/shared/widgets/suken_logo.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -239,11 +238,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
 
                         const SizedBox(height: AppSpacing.xl),
-
-                        // Subtle Shop Illustration
-                        const Center(child: ShopIllustration(height: 98)),
-
-                        const SizedBox(height: AppSpacing.lg),
 
                         // Main Auth Card
                         Container(

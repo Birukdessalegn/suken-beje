@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
+import 'package:suken_beje/features/sync/presentation/widgets/sync_status_banner.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 
 /// Main bottom-navigation shell for Home, Inventory, Sales, Team, and More.
@@ -15,7 +16,12 @@ class MainShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: navigationShell,
+      body: Column(
+        children: [
+          Expanded(child: navigationShell),
+          const SyncStatusBanner(),
+        ],
+      ),
       bottomNavigationBar: CustomBottomNavigationBar(
         currentIndex: navigationShell.currentIndex,
         onTap: (index) {

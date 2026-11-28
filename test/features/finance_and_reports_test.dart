@@ -10,6 +10,7 @@ import 'package:suken_beje/features/expenses/presentation/screens/expenses_scree
 import 'package:suken_beje/features/inventory/domain/entities/product.dart';
 import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
 import 'package:suken_beje/features/reports/domain/entities/financial_report.dart';
+import 'package:suken_beje/features/reports/presentation/providers/reports_providers.dart';
 import 'package:suken_beje/features/reports/presentation/screens/reports_screen.dart';
 import 'package:suken_beje/features/sales/domain/entities/sale.dart';
 import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
@@ -172,13 +173,14 @@ void main() {
           const ReportsScreen(),
           overrides: [
             canViewProfitProvider.overrideWithValue(false),
+            canViewInventoryReportsProvider.overrideWithValue(false),
           ],
         ),
       );
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Financial reports are restricted to Shop Owners.'),
+        find.text('Reports Restricted'),
         findsOneWidget,
       );
     });
@@ -210,6 +212,7 @@ void main() {
         buildApp(
           const ExpensesScreen(),
           overrides: [
+            canManageExpensesProvider.overrideWithValue(true),
             shopExpensesProvider.overrideWith((ref) => Stream.value(expenses)),
           ],
         ),
@@ -217,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Shop Rent'), findsOneWidget);
-      expect(find.text('40 ETB'), findsOneWidget);
+      expect(find.text('40 ETB'), findsWidgets);
     });
   });
 }

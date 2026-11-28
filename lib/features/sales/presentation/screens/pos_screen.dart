@@ -14,6 +14,7 @@ import 'package:suken_beje/features/sales/presentation/providers/sales_providers
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/app_buttons.dart';
+import 'package:suken_beje/shared/widgets/curved_purple_header.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
 import 'package:suken_beje/shared/widgets/state_widgets.dart';
 
@@ -82,20 +83,26 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final cart = ref.watch(cartProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.posTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.salesHistory,
-            icon: const Icon(Icons.receipt_long_outlined),
-            onPressed: () => context.push(AppRoutes.salesHistory),
+      body: Column(
+        children: [
+          CurvedPurpleHeader(
+            title: l10n.posTitle,
+            actions: [
+              IconButton(
+                tooltip: l10n.salesHistory,
+                icon: const Icon(
+                  Icons.receipt_long_outlined,
+                  color: Colors.white,
+                ),
+                onPressed: () => context.push(AppRoutes.salesHistory),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: ResponsiveContainer(
-        maxWidth: 960,
-        child: Column(
-          children: [
+          Expanded(
+            child: ResponsiveContainer(
+              maxWidth: 960,
+              child: Column(
+                children: [
             // Search & Barcode Row
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -337,6 +344,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               ),
           ],
         ),
+      ),
+          ),
+        ],
       ),
     );
   }

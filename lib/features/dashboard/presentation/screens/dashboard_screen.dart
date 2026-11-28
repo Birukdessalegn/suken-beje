@@ -18,7 +18,6 @@ import 'package:suken_beje/features/shop_management/domain/entities/shop.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
-import 'package:suken_beje/shared/widgets/shop_illustration.dart';
 import 'package:suken_beje/shared/widgets/suken_logo.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -141,8 +140,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
-      body: SingleChildScrollView(
-        child: Column(
+      body: RefreshIndicator(
+        color: AppColors.primaryPurple,
+        onRefresh: () async {
+          ref.invalidate(userShopsProvider);
+          ref.invalidate(activeMembershipProvider);
+          ref.invalidate(shopProductsProvider);
+          ref.invalidate(shopSalesProvider);
+          ref.invalidate(shopExpensesProvider);
+          await Future<void>.delayed(const Duration(milliseconds: 450));
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Curved Purple Gradient Brand Header
@@ -298,33 +308,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Greeting + Shop Illustration Row
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                    // Greeting
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${l10n.helloGreeting(ownerName)} 👋',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(fontWeight: FontWeight.w800),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                activeShop?.shopType
-                                        .localizedName(localeCode) ??
-                                    '',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
+                        Text(
+                          '${l10n.helloGreeting(ownerName)} 👋',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
-                        const ShopIllustration(height: 76),
+                        const SizedBox(height: 4),
+                        Text(
+                          activeShop?.shopType
+                                  .localizedName(localeCode) ??
+                              '',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
 
@@ -582,6 +583,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

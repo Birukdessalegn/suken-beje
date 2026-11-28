@@ -12,6 +12,7 @@ import 'package:suken_beje/features/team/domain/entities/team_member.dart';
 import 'package:suken_beje/features/team/presentation/providers/team_providers.dart';
 import 'package:suken_beje/features/team/presentation/widgets/invite_member_sheet.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
+import 'package:suken_beje/shared/widgets/curved_purple_header.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
 import 'package:suken_beje/shared/widgets/state_widgets.dart';
 
@@ -26,18 +27,6 @@ class TeamScreen extends ConsumerWidget {
     return DefaultTabController(
       length: canManage ? 3 : 1,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.navTeam),
-          bottom: TabBar(
-            tabs: [
-              const Tab(text: 'Members'),
-              if (canManage) ...[
-                const Tab(text: 'Invitations'),
-                const Tab(text: 'Activity'),
-              ],
-            ],
-          ),
-        ),
         floatingActionButton: canManage
             ? FloatingActionButton.extended(
                 onPressed: () => _openInviteSheet(context),
@@ -45,13 +34,35 @@ class TeamScreen extends ConsumerWidget {
                 label: const Text('Invite'),
               )
             : null,
-        body: TabBarView(
+        body: Column(
           children: [
-            _MembersTab(canManage: canManage),
-            if (canManage) ...[
-              const _InvitationsTab(),
-              const _ActivityTab(),
-            ],
+            CurvedPurpleHeader(
+              title: l10n.navTeam,
+              bottom: TabBar(
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white70,
+                indicatorColor: AppColors.champagneGold,
+                dividerColor: Colors.transparent,
+                tabs: [
+                  const Tab(text: 'Members'),
+                  if (canManage) ...[
+                    const Tab(text: 'Invitations'),
+                    const Tab(text: 'Activity'),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _MembersTab(canManage: canManage),
+                  if (canManage) ...[
+                    const _InvitationsTab(),
+                    const _ActivityTab(),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),

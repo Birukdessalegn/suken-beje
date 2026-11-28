@@ -60,6 +60,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           isAddingAdditionalShop: true,
         ),
       ),
+      GoRoute(
+        path: AppRoutes.reports,
+        builder: (context, state) => const ReportsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.expenses,
+        builder: (context, state) => const ExpensesScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShellScaffold(navigationShell: navigationShell);
@@ -143,20 +151,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.more,
                 builder: (context, state) => const MoreScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'expenses',
-                    builder: (context, state) => const ExpensesScreen(),
-                  ),
-                ],
               ),
             ],
           ),
         ],
-      ),
-      GoRoute(
-        path: AppRoutes.reports,
-        builder: (context, state) => const ReportsScreen(),
       ),
     ],
   );

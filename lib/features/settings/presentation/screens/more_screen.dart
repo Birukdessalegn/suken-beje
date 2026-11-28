@@ -8,9 +8,12 @@ import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
+import 'package:suken_beje/features/sync/presentation/providers/sync_providers.dart';
+import 'package:suken_beje/features/sync/presentation/widgets/sync_queue_sheet.dart';
 import 'package:suken_beje/features/team/presentation/widgets/pending_invitations_banner.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/app_buttons.dart';
+import 'package:suken_beje/shared/widgets/curved_purple_header.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
 
 class MoreScreen extends ConsumerStatefulWidget {
@@ -60,12 +63,16 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
 
     final hasGoogle = linkedProviders.contains('google.com');
     final hasPhone = linkedProviders.contains('phone');
+    final syncState = ref.watch(syncControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navMore)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: ResponsiveContainer(
+      body: Column(
+        children: [
+          CurvedPurpleHeader(title: l10n.navMore),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: ResponsiveContainer(
           maxWidth: 640,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,6 +160,37 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
               ],
+              const SectionHeader(title: 'Offline & Sync'),
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceWhite,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: AppColors.borderLight),
+                  boxShadow: AppShadows.card,
+                ),
+                child: ListTile(
+                  leading: Icon(
+                    syncState.isOnline
+                        ? Icons.cloud_done_outlined
+                        : Icons.cloud_off_rounded,
+                    color: syncState.isOnline
+                        ? AppColors.positiveGreen
+                        : AppColors.warningOrange,
+                  ),
+                  title: const Text('Offline Sync Status'),
+                  subtitle: Text(
+                    syncState.operations.isEmpty
+                        ? (syncState.isOnline
+                            ? 'Online • All changes synced'
+                            : 'Offline • Ready to queue sales')
+                        : '${syncState.operations.length} pending change(s)',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => SyncQueueSheet.show(context),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
               SectionHeader(title: l10n.language),
               const SizedBox(height: AppSpacing.sm),
               Container(
@@ -250,6 +288,9 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             ],
           ),
         ),
+      ),
+          ),
+        ],
       ),
     );
   }

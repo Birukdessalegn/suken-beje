@@ -15,6 +15,21 @@ class ExpenseModel extends Expense {
     required super.updatedAt,
   });
 
+  factory ExpenseModel.fromEntity(Expense e) {
+    return ExpenseModel(
+      id: e.id,
+      shopId: e.shopId,
+      title: e.title,
+      category: e.category,
+      amountMinor: e.amountMinor,
+      notes: e.notes,
+      incurredAt: e.incurredAt,
+      recordedBy: e.recordedBy,
+      createdAt: e.createdAt,
+      updatedAt: e.updatedAt,
+    );
+  }
+
   factory ExpenseModel.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc, {
     required String shopId,
@@ -24,13 +39,13 @@ class ExpenseModel extends Expense {
       id: doc.id,
       shopId: shopId,
       title: (data['title'] as String?) ?? '',
-      category: (data['category'] as String?) ?? 'General',
+      category: (data['category'] as String?) ?? 'Other',
       amountMinor: (data['amountMinor'] as num?)?.toInt() ?? 0,
       notes: data['notes'] as String?,
-      incurredAt: _parseTimestamp(data['incurredAt']),
+      incurredAt: _parseTs(data['incurredAt']),
       recordedBy: (data['recordedBy'] as String?) ?? '',
-      createdAt: _parseTimestamp(data['createdAt']),
-      updatedAt: _parseTimestamp(data['updatedAt']),
+      createdAt: _parseTs(data['createdAt']),
+      updatedAt: _parseTs(data['updatedAt']),
     );
   }
 
@@ -47,7 +62,7 @@ class ExpenseModel extends Expense {
     };
   }
 
-  static DateTime _parseTimestamp(dynamic value) {
+  static DateTime _parseTs(dynamic value) {
     if (value is Timestamp) return value.toDate().toUtc();
     return DateTime.now().toUtc();
   }

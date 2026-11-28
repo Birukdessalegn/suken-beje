@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:suken_beje/config/firebase/firebase_config.dart';
 import 'package:suken_beje/core/constants/app_constants.dart';
-import 'package:suken_beje/core/utils/date_time_utils.dart';
 import 'package:suken_beje/features/expenses/data/models/expense_model.dart';
 
 class FirestoreExpenseDataSource {
@@ -38,31 +37,13 @@ class FirestoreExpenseDataSource {
         );
   }
 
-  Future<ExpenseModel> createExpense({
-    required String shopId,
-    required String title,
-    required String category,
-    required int amountMinor,
-    required DateTime incurredAt,
-    required String recordedBy,
-    String? notes,
-  }) async {
-    final now = DateTimeUtils.nowUtc();
-    final docRef = _expensesRef(shopId).doc();
-    final model = ExpenseModel(
-      id: docRef.id,
-      shopId: shopId,
-      title: title.trim(),
-      category: category.trim(),
-      amountMinor: amountMinor,
-      notes: notes,
-      incurredAt: incurredAt.toUtc(),
-      recordedBy: recordedBy,
-      createdAt: now,
-      updatedAt: now,
-    );
-    await docRef.set(model.toFirestore());
+  Future<ExpenseModel> createExpense(ExpenseModel model) async {
+    await _expensesRef(model.shopId).doc(model.id).set(model.toFirestore());
     return model;
+  }
+
+  Future<void> updateExpense(ExpenseModel model) async {
+    await _expensesRef(model.shopId).doc(model.id).update(model.toFirestore());
   }
 
   Future<void> deleteExpense({

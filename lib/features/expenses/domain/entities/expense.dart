@@ -1,6 +1,21 @@
 import 'package:equatable/equatable.dart';
 
-/// Domain entity representing an operating expense for a shop.
+/// Default expense categories for Ethiopian retail shops.
+abstract final class ExpenseCategories {
+  static const List<String> defaults = [
+    'Rent',
+    'Utilities',
+    'Salaries',
+    'Transport',
+    'Supplies',
+    'Marketing',
+    'Maintenance',
+  ];
+}
+
+/// Shop operating expense (`shops/{shopId}/expenses/{expenseId}`).
+///
+/// Money is stored in integer minor units (`100 cents = 1 ETB`).
 class Expense extends Equatable {
   const Expense({
     required this.id,
@@ -19,8 +34,6 @@ class Expense extends Equatable {
   final String shopId;
   final String title;
   final String category;
-
-  /// Stored in integer minor units (100 cents = 1 ETB).
   final int amountMinor;
   final String? notes;
   final DateTime incurredAt;
