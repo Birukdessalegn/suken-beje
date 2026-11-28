@@ -1,0 +1,5 @@
+# Copy this file to `android/key.properties` (never commit `key.properties` or `.jks` files).
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=sukenbeje
+storeFile=../suken-beje-release.jks

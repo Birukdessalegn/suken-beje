@@ -83,6 +83,12 @@ firestore-debug.log*
 ui-debug.log*
 *service-account*.json
 *firebase-adminsdk*.json
+firebase/functions/node_modules/
+lib/firebase_options.dart
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+ios/firebase_app_id_file.json
+macos/firebase_app_id_file.json
 .env
 .env.*
 # Widget Preview related
