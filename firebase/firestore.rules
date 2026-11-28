@@ -38,7 +38,11 @@ service cloud.firestore {
     //   - uid: string (required, immutable, must match {uid})
     //   - role: string (required, in ['owner', 'sales_person', 'inventory_manager'])
     //   - isActive: bool (required)
+    //   - displayName: string|null (optional, 0..100 chars)
+    //   - phoneNumber: string|null (optional, 7..20 chars)
+    //   - email: string|null (optional, valid email, <= 254 chars)
     //   - invitedBy: string|null (optional, immutable, 1..128 chars)
+    //   - invitationId: string|null (optional, immutable, 1..128 chars)
     //   - joinedAt: timestamp (required, immutable)
     //   - updatedAt: timestamp (required)
     //
@@ -279,6 +283,46 @@ service cloud.firestore {
       return /databases/$(database)/documents/shops/$(shopId)/members/$(uid);
     }
 
+    function invitationPath(shopId, invitationId) {
+      return /databases/$(database)/documents/shops/$(shopId)/invitations/$(invitationId);
+    }
+
+    function isInviteeMatchingToken(invData) {
+      return ('email' in invData &&
+          invData.email != null &&
+          'email' in request.auth.token &&
+          request.auth.token.email != null &&
+          invData.email == request.auth.token.email) ||
+        ('phoneNumber' in invData &&
+          invData.phoneNumber != null &&
+          'phone_number' in request.auth.token &&
+          request.auth.token.phone_number != null &&
+          invData.phoneNumber == request.auth.token.phone_number);
+    }
+
+    function matchesInvitationAcceptance(invPath, memberData) {
+      let inv = get(invPath).data;
+      return inv.status == 'pending' &&
+        inv.role == memberData.role &&
+        inv.expiresAt > request.time &&
+        isInviteeMatchingToken(inv) &&
+        getAfter(invPath).data.status == 'accepted';
+    }
+
+    function isValidInvitationAcceptance(shopId, uid) {
+      return isOwner(uid) &&
+        request.resource.data.isActive == true &&
+        'invitationId' in request.resource.data &&
+        request.resource.data.invitationId is string &&
+        request.resource.data.invitationId.size() >= 1 &&
+        request.resource.data.invitationId.size() <= 128 &&
+        exists(invitationPath(shopId, request.resource.data.invitationId)) &&
+        matchesInvitationAcceptance(
+          invitationPath(shopId, request.resource.data.invitationId),
+          request.resource.data
+        );
+    }
+
     function isActiveMember(shopId) {
       return isAuthenticated() &&
         exists(memberPath(shopId, request.auth.uid)) &&
@@ -347,13 +391,18 @@ service cloud.firestore {
 
     function isValidMember(data, uid) {
       return hasOnlyAllowedFields([
-          'uid', 'role', 'isActive', 'invitedBy', 'joinedAt', 'updatedAt'
+          'uid', 'role', 'isActive', 'displayName', 'phoneNumber', 'email',
+          'invitedBy', 'invitationId', 'joinedAt', 'updatedAt'
         ]) &&
         hasRequiredFields(['uid', 'role', 'isActive', 'joinedAt', 'updatedAt']) &&
         data.uid is string && data.uid == uid &&
         data.role in ['owner', 'sales_person', 'inventory_manager'] &&
         data.isActive is bool &&
+        isValidOptionalString('displayName', 0, 100) &&
+        isValidOptionalPhone('phoneNumber') &&
+        isValidOptionalEmail('email') &&
         isValidOptionalString('invitedBy', 1, 128) &&
+        isValidOptionalString('invitationId', 1, 128) &&
         data.joinedAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -578,14 +627,15 @@ service cloud.firestore {
       match /members/{uid} {
         allow read: if isActiveMember(shopId) || isOwner(uid);
 
-        // First owner bootstrap OR existing shop owner adding a member.
+        // First owner bootstrap OR existing shop owner adding a member OR invitee self-acceptance.
         allow create: if isValidMember(request.resource.data, uid) && (
           (isOwner(uid) &&
             request.resource.data.role == 'owner' &&
             request.resource.data.isActive == true &&
             existsAfter(shopPath(shopId)) &&
             getAfter(shopPath(shopId)).data.ownerId == request.auth.uid) ||
-          isShopOwner(shopId)
+          isShopOwner(shopId) ||
+          isValidInvitationAcceptance(shopId, uid)
         );
 
         // Only owner can update/deactivate members; primary shop owner cannot be demoted/deactivated.
@@ -691,9 +741,17 @@ service cloud.firestore {
           request.resource.data.invitedBy == request.auth.uid &&
           request.resource.data.status == 'pending' &&
           isValidInvitation(request.resource.data);
-        allow update: if isShopOwner(shopId) &&
-          isValidInvitation(request.resource.data) &&
-          areImmutableFieldsUnchanged(['invitedBy', 'createdAt']);
+        allow update: if isValidInvitation(request.resource.data) && (
+          (isShopOwner(shopId) &&
+            areImmutableFieldsUnchanged(['invitedBy', 'createdAt'])) ||
+          (isAuthenticated() &&
+            isInviteeMatchingToken(resource.data) &&
+            resource.data.status == 'pending' &&
+            request.resource.data.status == 'accepted' &&
+            areImmutableFieldsUnchanged([
+              'email', 'phoneNumber', 'role', 'invitedBy', 'expiresAt', 'createdAt'
+            ]))
+        );
         allow delete: if isShopOwner(shopId);
       }
 
@@ -714,9 +772,13 @@ service cloud.firestore {
       // Audit logs: readable by owner only; append-only (immutable).
       match /audit_logs/{logId} {
         allow read: if isShopOwner(shopId);
-        allow create: if isActiveMember(shopId) &&
+        allow create: if isAuthenticated() &&
           request.resource.data.actorId == request.auth.uid &&
-          isValidAuditLog(request.resource.data);
+          isValidAuditLog(request.resource.data) && (
+            isActiveMember(shopId) ||
+            (existsAfter(memberPath(shopId, request.auth.uid)) &&
+              getAfter(memberPath(shopId, request.auth.uid)).data.isActive == true)
+          );
         allow update: if false;
         allow delete: if false;
       }
@@ -725,6 +787,18 @@ service cloud.firestore {
     // Collection-group read for members: supports getUserShops(uid) employee lookup.
     match /{path=**}/members/{uid} {
       allow read: if isOwner(uid) || isDocOwner();
+    }
+
+    // Collection-group read for invitations: supports invitee discovery by email or phone.
+    match /{path=**}/invitations/{invitationId} {
+      allow read: if isAuthenticated() && (
+        (resource.data.email != null &&
+          request.auth.token.email != null &&
+          resource.data.email == request.auth.token.email) ||
+        (resource.data.phoneNumber != null &&
+          request.auth.token.phone_number != null &&
+          resource.data.phoneNumber == request.auth.token.phone_number)
+      );
     }
 
     // Default deny for all other paths.

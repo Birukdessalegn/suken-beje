@@ -79,6 +79,7 @@ class _MembersTab extends ConsumerWidget {
     final salesStats = ref.watch(employeeSalesStatsProvider);
     final activeShop = ref.watch(activeShopProvider);
     final currentUid = ref.watch(authRepositoryProvider).currentUid;
+    final currentProfile = ref.watch(currentUserProfileProvider).valueOrNull;
     final l10n = AppLocalizations.of(context);
 
     return membersAsync.when(
@@ -106,6 +107,14 @@ class _MembersTab extends ConsumerWidget {
             final stats = salesStats[member.uid];
             final isPrimaryOwner = member.uid == activeShop?.ownerId;
             final isSelf = member.uid == currentUid;
+            final displayLabel = _resolveMemberLabel(
+              member,
+              isSelf: isSelf,
+              selfFullName: currentProfile?.fullName,
+              selfPhone: currentProfile?.phoneNumber,
+              selfEmail: currentProfile?.email,
+              isPrimaryOwner: isPrimaryOwner,
+            );
 
             return Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -125,7 +134,7 @@ class _MembersTab extends ConsumerWidget {
                             ? AppColors.surfaceLightPurple
                             : AppColors.borderLight,
                         child: Text(
-                          member.bestLabel[0].toUpperCase(),
+                          displayLabel[0].toUpperCase(),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: member.isActive
@@ -143,7 +152,7 @@ class _MembersTab extends ConsumerWidget {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    member.bestLabel,
+                                    displayLabel,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -455,4 +464,35 @@ class _ActivityTab extends ConsumerWidget {
       },
     );
   }
+}
+
+String _resolveMemberLabel(
+  TeamMember member, {
+  required bool isSelf,
+  String? selfFullName,
+  String? selfPhone,
+  String? selfEmail,
+  required bool isPrimaryOwner,
+}) {
+  if (member.displayName != null && member.displayName!.trim().isNotEmpty) {
+    return member.displayName!.trim();
+  }
+  if (isSelf) {
+    if (selfFullName != null && selfFullName.trim().isNotEmpty) {
+      return selfFullName.trim();
+    }
+    if (selfPhone != null && selfPhone.trim().isNotEmpty) {
+      return selfPhone.trim();
+    }
+    if (selfEmail != null && selfEmail.trim().isNotEmpty) {
+      return selfEmail.trim();
+    }
+  }
+  if (member.phoneNumber != null && member.phoneNumber!.trim().isNotEmpty) {
+    return member.phoneNumber!.trim();
+  }
+  if (member.email != null && member.email!.trim().isNotEmpty) {
+    return member.email!.trim();
+  }
+  return isPrimaryOwner ? 'Shop Owner' : member.role.displayName;
 }

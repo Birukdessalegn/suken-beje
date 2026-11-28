@@ -248,6 +248,7 @@ class FirestoreTeamDataSource {
         'phoneNumber': phoneNumber.trim(),
       if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
       'invitedBy': invitation.invitedBy,
+      'invitationId': invitation.id,
       'joinedAt': Timestamp.fromDate(now),
       'updatedAt': Timestamp.fromDate(now),
     });
