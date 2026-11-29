@@ -37,8 +37,11 @@ class FirebaseAuthDataSource {
 
   FirebaseAuth get _auth {
     if (!FirebaseConfig.isInitialized && _firebaseAuthOverride == null) {
-      throw const AuthDataException(
-        'Firebase is not configured yet. Please complete Firebase setup.',
+      final detail = FirebaseConfig.initializationError;
+      throw AuthDataException(
+        detail != null && detail.isNotEmpty
+            ? 'Firebase init error: $detail'
+            : 'Firebase is not configured yet. Please complete Firebase setup.',
         code: 'firebase-not-initialized',
       );
     }
@@ -47,8 +50,11 @@ class FirebaseAuthDataSource {
 
   FirebaseFirestore get _firestore {
     if (!FirebaseConfig.isInitialized && _firestoreOverride == null) {
-      throw const AuthDataException(
-        'Firebase is not configured yet. Please complete Firebase setup.',
+      final detail = FirebaseConfig.initializationError;
+      throw AuthDataException(
+        detail != null && detail.isNotEmpty
+            ? 'Firebase init error: $detail'
+            : 'Firebase is not configured yet. Please complete Firebase setup.',
         code: 'firebase-not-initialized',
       );
     }

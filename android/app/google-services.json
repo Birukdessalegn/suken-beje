@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "920046382181-vuf32fd1tsrk77cm9cp9l0p1l65088rn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sukenbeje.app",
+            "certificate_hash": "48adf320d405546736040ef587dca065248bcc43"
+          }
+        },
+        {
           "client_id": "920046382181-443g04f1gjuk7h7vpq3n040dmitjgd4m.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +37,13 @@
             {
               "client_id": "920046382181-443g04f1gjuk7h7vpq3n040dmitjgd4m.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "920046382181-qhhgnloaguma0e79c8lluqlg6jpbr40f.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sukenBeje"
+              }
             }
           ]
         }
