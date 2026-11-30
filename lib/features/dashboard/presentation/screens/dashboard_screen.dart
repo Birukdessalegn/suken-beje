@@ -12,6 +12,8 @@ import 'package:suken_beje/features/dashboard/presentation/widgets/weekly_sales_
 import 'package:suken_beje/features/expenses/domain/entities/expense.dart';
 import 'package:suken_beje/features/expenses/presentation/providers/expense_providers.dart';
 import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
+import 'package:suken_beje/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:suken_beje/features/notifications/presentation/widgets/notifications_sheet.dart';
 import 'package:suken_beje/features/sales/domain/entities/sale.dart';
 import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
 import 'package:suken_beje/features/shop_management/domain/entities/shop.dart';
@@ -41,6 +43,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final expenses =
         ref.watch(shopExpensesProvider).valueOrNull ?? const <Expense>[];
     final canViewProfit = ref.watch(canViewProfitProvider);
+    final unreadNotifications = ref.watch(unreadNotificationCountProvider);
     final localeCode = Localizations.localeOf(context).languageCode;
 
     final ownerName = (userProfile?.fullName.isNotEmpty ?? false)
@@ -219,16 +222,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               IconButton(
-                                onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.comingSoonMilestone),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.notifications_none_rounded,
-                                  color: Colors.white,
+                                onPressed: () =>
+                                    NotificationsSheet.show(context),
+                                icon: Badge(
+                                  isLabelVisible: unreadNotifications > 0,
+                                  label: Text(
+                                    unreadNotifications > 9
+                                        ? '9+'
+                                        : '$unreadNotifications',
+                                  ),
+                                  backgroundColor: AppColors.champagneGold,
+                                  textColor: AppColors.textDarkNavy,
+                                  child: const Icon(
+                                    Icons.notifications_none_rounded,
+                                    color: Colors.white,
+                                  ),
                                 ),
                                 visualDensity: VisualDensity.compact,
                               ),
