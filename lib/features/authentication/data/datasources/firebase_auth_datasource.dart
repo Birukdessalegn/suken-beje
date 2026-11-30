@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:suken_beje/config/firebase/firebase_config.dart';
 import 'package:suken_beje/core/constants/app_constants.dart';
@@ -181,6 +182,8 @@ class FirebaseAuthDataSource {
       return uid;
     } on FirebaseAuthException catch (e) {
       throw AuthDataException(_mapAuthError(e), code: e.code);
+    } on PlatformException catch (e) {
+      throw AuthDataException(_mapPlatformAuthError(e), code: e.code);
     }
   }
 
@@ -218,6 +221,8 @@ class FirebaseAuthDataSource {
         );
       }
       throw AuthDataException(_mapAuthError(e), code: e.code);
+    } on PlatformException catch (e) {
+      throw AuthDataException(_mapPlatformAuthError(e), code: e.code);
     }
   }
 
@@ -263,6 +268,8 @@ class FirebaseAuthDataSource {
       }
     } on FirebaseAuthException catch (e) {
       throw AuthDataException(_mapAuthError(e), code: e.code);
+    } on PlatformException catch (e) {
+      throw AuthDataException(_mapPlatformAuthError(e), code: e.code);
     }
   }
 
@@ -296,6 +303,8 @@ class FirebaseAuthDataSource {
       }
     } on FirebaseAuthException catch (e) {
       throw AuthDataException(_mapAuthError(e), code: e.code);
+    } on PlatformException catch (e) {
+      throw AuthDataException(_mapPlatformAuthError(e), code: e.code);
     }
   }
 
@@ -308,6 +317,9 @@ class FirebaseAuthDataSource {
 
   String _mapAuthError(FirebaseAuthException e) {
     switch (e.code) {
+      case 'user-not-found':
+      case 'user-disabled':
+        return 'Your account is not registered. Please contact support.';
       case 'invalid-phone-number':
         return 'The phone number format is invalid.';
       case 'invalid-verification-code':
@@ -321,9 +333,23 @@ class FirebaseAuthDataSource {
       case 'provider-already-linked':
         return 'This sign-in method is already linked to your account.';
       case 'network-request-failed':
-        return 'Network error. Please check your internet connection.';
+        return 'No internet connection. Please check your network and try again.';
+      case 'requires-recent-login':
+        return 'For your security, please sign out and sign in again before making this change.';
       default:
-        return e.message ?? 'Authentication failed (${e.code}).';
+        return 'Authentication failed. Please try again or contact support.';
     }
+  }
+
+  String _mapPlatformAuthError(PlatformException e) {
+    final code = e.code.toLowerCase();
+    final msg = (e.message ?? '').toLowerCase();
+    if (code == 'sign_in_canceled' || code == 'canceled') {
+      return 'Google sign-in was cancelled.';
+    }
+    if (code.contains('network') || msg.contains('network')) {
+      return 'No internet connection. Please check your network and try again.';
+    }
+    return 'Google sign-in could not be completed. Please try again or use your phone number.';
   }
 }

@@ -28,4 +28,5 @@ abstract final class AppRoutes {
   // Finance & Reports routes
   static const String expenses = '/more/expenses';
   static const String reports = '/reports';
+  static const String loans = '/loans';
 }

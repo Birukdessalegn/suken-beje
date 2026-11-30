@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
+import 'package:suken_beje/core/utils/error_formatter.dart';
 
 /// Reusable error state card with a retry action.
 class ErrorStateWidget extends StatelessWidget {
@@ -36,7 +37,7 @@ class ErrorStateWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              message,
+              ErrorFormatter.friendlyMessage(message),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: AppColors.textDarkNavy,

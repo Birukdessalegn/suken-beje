@@ -6,6 +6,7 @@ import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/currency_formatter.dart';
+import 'package:suken_beje/core/utils/error_formatter.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/inventory/domain/entities/product.dart';
 import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
@@ -415,7 +416,7 @@ class _CartCheckoutSheetState extends ConsumerState<_CartCheckoutSheet> {
       if (!mounted) return;
       setState(() {
         _isSubmitting = false;
-        _errorMessage = e.toString();
+        _errorMessage = ErrorFormatter.friendlyMessage(e);
       });
     }
   }

@@ -10,6 +10,7 @@ import 'package:suken_beje/features/authentication/presentation/providers/auth_p
 import 'package:suken_beje/features/inventory/domain/entities/product.dart';
 import 'package:suken_beje/features/inventory/domain/entities/stock_movement.dart';
 import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
+import 'package:suken_beje/features/loans/presentation/widgets/lend_item_sheet.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/app_buttons.dart';
@@ -176,6 +177,20 @@ class ProductDetailScreen extends ConsumerWidget {
                         icon: Icons.swap_vert_rounded,
                         onPressed: () =>
                             _showAdjustStockDialog(context, ref, product),
+                      ),
+                    ],
+                    if (!product.isOutOfStock) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      SecondaryButton(
+                        label: 'Lend to Neighbor Shop',
+                        leading: const Icon(
+                          Icons.handshake_outlined,
+                          color: AppColors.primaryPurple,
+                        ),
+                        onPressed: () => LendItemSheet.show(
+                          context,
+                          initialProduct: product,
+                        ),
                       ),
                     ],
                   ],

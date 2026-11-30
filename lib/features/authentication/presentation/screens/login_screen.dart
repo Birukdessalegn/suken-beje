@@ -7,6 +7,7 @@ import 'package:suken_beje/config/localization/locale_provider.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
+import 'package:suken_beje/core/utils/error_formatter.dart';
 import 'package:suken_beje/core/utils/ethiopian_phone_utils.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
@@ -78,7 +79,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _isPhoneLoading = false;
-        _errorMessage = e.toString();
+        _errorMessage = ErrorFormatter.friendlyMessage(e);
       });
     }
   }
@@ -97,7 +98,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _isGoogleLoading = false;
-        _errorMessage = e.toString();
+        _errorMessage = ErrorFormatter.friendlyMessage(e);
       });
     }
   }

@@ -1,0 +1,113 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function memberDoc(shopId) {
+      return get(/databases/$(database)/documents/shops/$(shopId)/members/$(request.auth.uid));
+    }
+
+    function isShopOwner(shopId) {
+      return isSignedIn() && (
+        get(/databases/$(database)/documents/shops/$(shopId)).data.ownerId == request.auth.uid ||
+        (memberDoc(shopId).exists() &&
+         memberDoc(shopId).data.isActive == true &&
+         memberDoc(shopId).data.role == 'owner')
+      );
+    }
+
+    function isActiveMember(shopId) {
+      return isSignedIn() && (
+        isShopOwner(shopId) ||
+        (memberDoc(shopId).exists() && memberDoc(shopId).data.isActive == true)
+      );
+    }
+
+    function hasRole(shopId, roles) {
+      return isSignedIn() && (
+        isShopOwner(shopId) ||
+        (memberDoc(shopId).exists() &&
+         memberDoc(shopId).data.isActive == true &&
+         memberDoc(shopId).data.role in roles)
+      );
+    }
+
+    // User profiles
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // Shop root & subcollections
+    match /shops/{shopId} {
+      allow read: if isActiveMember(shopId);
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if isShopOwner(shopId);
+
+      match /members/{memberUid} {
+        allow read: if isActiveMember(shopId) || (isSignedIn() && request.auth.uid == memberUid);
+        allow create: if isShopOwner(shopId) || (isSignedIn() && request.auth.uid == memberUid);
+        allow update, delete: if isShopOwner(shopId);
+      }
+
+      match /categories/{categoryId} {
+        allow read: if isActiveMember(shopId);
+        allow write: if hasRole(shopId, ['owner', 'inventory_manager']);
+      }
+
+      match /products/{productId} {
+        allow read: if isActiveMember(shopId);
+        allow create, delete: if hasRole(shopId, ['owner', 'inventory_manager']);
+        allow update: if hasRole(shopId, ['owner', 'inventory_manager']) ||
+          (isActiveMember(shopId) &&
+           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantity', 'updatedAt']));
+      }
+
+      match /stock_movements/{movementId} {
+        allow read: if isActiveMember(shopId);
+        allow create: if isActiveMember(shopId);
+        allow update, delete: if false;
+      }
+
+      match /sales/{saleId} {
+        allow read: if isActiveMember(shopId);
+        allow create: if isActiveMember(shopId);
+        allow update: if isShopOwner(shopId);
+        allow delete: if false;
+      }
+
+      match /expenses/{expenseId} {
+        allow read, write: if isShopOwner(shopId);
+      }
+
+      match /loans/{loanId} {
+        allow read, create, update: if isActiveMember(shopId);
+        allow delete: if isShopOwner(shopId);
+      }
+
+      match /invitations/{invitationId} {
+        allow read: if isShopOwner(shopId) ||
+          (isSignedIn() && (
+            resource.data.phoneNumber == request.auth.token.phone_number ||
+            resource.data.email == request.auth.token.email
+          ));
+        allow create, delete: if isShopOwner(shopId);
+        allow update: if isShopOwner(shopId) ||
+          (isSignedIn() && (
+            resource.data.phoneNumber == request.auth.token.phone_number ||
+            resource.data.email == request.auth.token.email
+          ));
+      }
+
+      match /audit_logs/{logId} {
+        allow read: if isShopOwner(shopId);
+        allow create: if isActiveMember(shopId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

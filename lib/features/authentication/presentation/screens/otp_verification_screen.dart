@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
+import 'package:suken_beje/core/utils/error_formatter.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
@@ -139,7 +140,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       if (!mounted) return;
       setState(() {
         _isVerifying = false;
-        _errorMessage = e.toString();
+        _errorMessage = ErrorFormatter.friendlyMessage(e);
       });
     }
   }

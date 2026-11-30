@@ -11,6 +11,7 @@ import 'package:suken_beje/features/inventory/presentation/screens/barcode_scann
 import 'package:suken_beje/features/inventory/presentation/screens/inventory_screen.dart';
 import 'package:suken_beje/features/inventory/presentation/screens/product_detail_screen.dart';
 import 'package:suken_beje/features/inventory/presentation/screens/product_form_screen.dart';
+import 'package:suken_beje/features/loans/presentation/screens/lent_items_screen.dart';
 import 'package:suken_beje/features/onboarding/presentation/screens/owner_profile_screen.dart';
 import 'package:suken_beje/features/onboarding/presentation/screens/shop_setup_screen.dart';
 import 'package:suken_beje/features/reports/presentation/screens/reports_screen.dart';
@@ -67,6 +68,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.expenses,
         builder: (context, state) => const ExpensesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.loans,
+        builder: (context, state) => const LentItemsScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

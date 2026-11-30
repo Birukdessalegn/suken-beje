@@ -5,6 +5,8 @@ import 'package:suken_beje/config/localization/locale_provider.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
+import 'package:suken_beje/core/utils/error_formatter.dart';
+import 'package:suken_beje/core/utils/ethiopian_phone_utils.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
@@ -13,6 +15,7 @@ import 'package:suken_beje/features/sync/presentation/widgets/sync_queue_sheet.d
 import 'package:suken_beje/features/team/presentation/widgets/pending_invitations_banner.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/app_buttons.dart';
+import 'package:suken_beje/shared/widgets/app_text_fields.dart';
 import 'package:suken_beje/shared/widgets/curved_purple_header.dart';
 import 'package:suken_beje/shared/widgets/responsive_container.dart';
 
@@ -38,10 +41,109 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
+        SnackBar(content: Text(ErrorFormatter.friendlyMessage(e))),
       );
     } finally {
       if (mounted) setState(() => _isLinking = false);
+    }
+  }
+
+  Future<void> _linkPhone() async {
+    final l10n = AppLocalizations.of(context);
+    final phoneCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    final normalized = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          0,
+          AppSpacing.xl,
+          MediaQuery.viewInsetsOf(sheetCtx).bottom + AppSpacing.xl,
+        ),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.linkPhoneAccount,
+                style: Theme.of(sheetCtx).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              PhoneNumberField(
+                controller: phoneCtrl,
+                labelText: l10n.phoneNumberLabel,
+                hintText: l10n.phoneNumberHint,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) {
+                    return l10n.phoneValidationEmpty;
+                  }
+                  if (!EthiopianPhoneUtils.isValid(v)) {
+                    return l10n.phoneValidationInvalid;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              PrimaryButton(
+                label: l10n.sendOtpButton,
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) return;
+                  final phone = EthiopianPhoneUtils.normalize(phoneCtrl.text);
+                  if (phone != null) Navigator.pop(sheetCtx, phone);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    phoneCtrl.dispose();
+    if (normalized == null || !mounted) return;
+
+    setState(() => _isLinking = true);
+    try {
+      await ref.read(authRepositoryProvider).verifyPhoneNumber(
+            phoneNumber: normalized,
+            onCodeSent: (verificationId, resendToken) {
+              if (!mounted) return;
+              setState(() => _isLinking = false);
+              context.push(
+                AppRoutes.otpVerification,
+                extra: {
+                  'phoneNumber': normalized,
+                  'verificationId': verificationId,
+                  'resendToken': resendToken,
+                  'isLinking': true,
+                },
+              ).then((_) {
+                if (mounted) ref.invalidate(currentUserProfileProvider);
+              });
+            },
+            onVerificationFailed: (message) {
+              if (!mounted) return;
+              setState(() => _isLinking = false);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(ErrorFormatter.friendlyMessage(message))),
+              );
+            },
+            onAutoVerified: (_) {
+              if (!mounted) return;
+              setState(() => _isLinking = false);
+              ref.invalidate(currentUserProfileProvider);
+            },
+          );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLinking = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ErrorFormatter.friendlyMessage(e))),
+      );
     }
   }
 
@@ -160,6 +262,29 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
               ],
+              const SectionHeader(title: 'Neighbor Lending'),
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceWhite,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: AppColors.borderLight),
+                  boxShadow: AppShadows.card,
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.handshake_outlined,
+                    color: AppColors.primaryPurple,
+                  ),
+                  title: const Text('Neighbor Loans'),
+                  subtitle: const Text(
+                    'Track items lent to neighbor shops & deal settlements',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.loans),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
               const SectionHeader(title: 'Offline & Sync'),
               const SizedBox(height: AppSpacing.sm),
               Container(
@@ -256,20 +381,19 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     ListTile(
                       leading: const Icon(Icons.phone_android_rounded),
                       title: Text(l10n.linkPhoneAccount),
-                      trailing: Chip(
-                        label: Text(
-                          hasPhone ? l10n.linkedStatus : l10n.notLinkedStatus,
-                        ),
-                        backgroundColor: hasPhone
-                            ? AppColors.positiveGreenBg
-                            : AppColors.surfaceLightPurple,
-                        labelStyle: TextStyle(
-                          color: hasPhone
-                              ? AppColors.positiveGreen
-                              : AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      trailing: hasPhone
+                          ? Chip(
+                              label: Text(l10n.linkedStatus),
+                              backgroundColor: AppColors.positiveGreenBg,
+                              labelStyle: const TextStyle(
+                                color: AppColors.positiveGreen,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          : TextButton(
+                              onPressed: _isLinking ? null : _linkPhone,
+                              child: Text(l10n.continueButton),
+                            ),
                     ),
                   ],
                 ),
@@ -284,6 +408,16 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   color: AppColors.criticalRed,
                 ),
                 onPressed: _signOut,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const Center(
+                child: Text(
+                  'Suken Beje • v1.0.0',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                ),
               ),
             ],
           ),

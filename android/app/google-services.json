@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "920046382181-k4rk8rjso1evj00o4n39j15mnah9njpq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sukenbeje.app",
+            "certificate_hash": "6a4877aa9e1f560dff18c13be61b7f086d776db6"
+          }
+        },
+        {
           "client_id": "920046382181-vuf32fd1tsrk77cm9cp9l0p1l65088rn.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

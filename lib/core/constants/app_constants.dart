@@ -26,6 +26,7 @@ abstract final class AppConstants {
   static const String purchasesSubcollection = 'purchases';
   static const String invitationsSubcollection = 'invitations';
   static const String stockMovementsSubcollection = 'stock_movements';
+  static const String loansSubcollection = 'loans';
   static const String auditLogsSubcollection = 'audit_logs';
 
   // Local Preferences Keys
