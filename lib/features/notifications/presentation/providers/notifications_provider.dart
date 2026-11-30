@@ -1,7 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:suken_beje/config/localization/locale_provider.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
+import 'package:suken_beje/core/utils/currency_formatter.dart';
+import 'package:suken_beje/core/utils/date_time_utils.dart';
+import 'package:suken_beje/features/expenses/domain/entities/expense_reminder.dart';
+import 'package:suken_beje/features/expenses/presentation/providers/expense_providers.dart';
 import 'package:suken_beje/features/inventory/presentation/providers/inventory_providers.dart';
 import 'package:suken_beje/features/notifications/domain/entities/app_notification.dart';
 import 'package:suken_beje/features/sync/presentation/providers/sync_providers.dart';
@@ -43,9 +48,32 @@ final notificationsProvider = Provider<List<AppNotification>>((ref) {
   final products = ref.watch(shopProductsProvider).valueOrNull ?? const [];
   final invites =
       ref.watch(userPendingInvitationsProvider).valueOrNull ?? const [];
+  final reminders =
+      ref.watch(shopExpenseRemindersProvider).valueOrNull ?? const [];
   final syncState = ref.watch(syncControllerProvider);
+  final nowAddis = DateTimeUtils.toAddisAbaba(DateTimeUtils.nowUtc());
+  final yearMonth = ExpenseReminder.yearMonthKey(nowAddis);
 
   final items = <AppNotification>[];
+
+  for (final reminder in reminders) {
+    if (reminder.isDueOrUpcoming(nowAddis)) {
+      final overdue = reminder.isOverdue(nowAddis);
+      final amountText = CurrencyFormatter.formatEtb(reminder.amountMinor);
+      final dueLabel = DateFormat('dd/MM/yyyy').format(reminder.nextDueDate);
+      items.add(
+        AppNotification(
+          id: 'expense_due_${reminder.id}_$yearMonth',
+          type: AppNotificationType.expenseDue,
+          title: overdue
+              ? 'Bill Overdue: ${reminder.title}'
+              : 'Monthly Bill Due: ${reminder.title}',
+          body: '$amountText due on $dueLabel. Tap to pay & record.',
+          route: AppRoutes.expenses,
+        ),
+      );
+    }
+  }
 
   if (syncState.lastConflictMessage != null) {
     items.add(

@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/currency_formatter.dart';
 import 'package:suken_beje/core/utils/date_time_utils.dart';
+import 'package:suken_beje/core/utils/error_formatter.dart';
+import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/expenses/domain/entities/expense.dart';
+import 'package:suken_beje/features/expenses/domain/entities/expense_reminder.dart';
 import 'package:suken_beje/features/expenses/presentation/providers/expense_providers.dart';
 import 'package:suken_beje/features/expenses/presentation/widgets/expense_form_sheet.dart';
+import 'package:suken_beje/features/expenses/presentation/widgets/monthly_bill_sheet.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/curved_purple_header.dart';
 import 'package:suken_beje/shared/widgets/state_widgets.dart';
@@ -30,6 +35,8 @@ class ExpensesScreen extends ConsumerWidget {
     }
 
     final expensesAsync = ref.watch(shopExpensesProvider);
+    final reminders =
+        ref.watch(shopExpenseRemindersProvider).valueOrNull ?? const [];
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -39,9 +46,26 @@ class ExpensesScreen extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          const CurvedPurpleHeader(
+          CurvedPurpleHeader(
             title: 'Expenses',
             showBackButton: true,
+            actions: [
+              TextButton.icon(
+                onPressed: () async {
+                  final saved = await MonthlyBillSheet.show(context);
+                  if (saved == true && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Monthly bill reminder saved.'),
+                      ),
+                    );
+                  }
+                },
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                icon: const Icon(Icons.event_repeat_rounded, size: 18),
+                label: const Text('Monthly Bill'),
+              ),
+            ],
           ),
           Expanded(
             child: expensesAsync.when(
@@ -51,7 +75,7 @@ class ExpensesScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(shopExpensesProvider),
         ),
         data: (expenses) {
-          if (expenses.isEmpty) {
+          if (expenses.isEmpty && reminders.isEmpty) {
             return const EmptyStateWidget(
               title: 'No expenses recorded',
               subtitle:
@@ -64,6 +88,7 @@ class ExpensesScreen extends ConsumerWidget {
             0,
             (sum, e) => sum + e.amountMinor,
           );
+          final nowAddis = DateTimeUtils.toAddisAbaba(DateTimeUtils.nowUtc());
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -73,6 +98,26 @@ class ExpensesScreen extends ConsumerWidget {
               96,
             ),
             children: [
+              if (reminders.isNotEmpty) ...[
+                Text(
+                  'Monthly Bills',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final reminder in reminders)
+                  _MonthlyReminderCard(
+                    reminder: reminder,
+                    nowAddis: nowAddis,
+                    currencyLabel: l10n.currencyEtb,
+                    onPay: () => _payReminder(context, ref, reminder),
+                    onDelete: () =>
+                        ref.read(expenseRepositoryProvider).deleteExpenseReminder(
+                              shopId: reminder.shopId,
+                              reminderId: reminder.id,
+                            ),
+                  ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
@@ -176,12 +221,17 @@ class ExpensesScreen extends ConsumerWidget {
   }
 
   Future<void> _openForm(BuildContext context, {Expense? existing}) async {
-    await showModalBottomSheet<bool>(
+    final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => ExpenseFormSheet(existing: existing),
     );
+    if (saved == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Expense saved.')),
+      );
+    }
   }
 
   Future<void> _confirmDelete(
@@ -215,5 +265,117 @@ class ExpensesScreen extends ConsumerWidget {
             expenseId: expense.id,
           );
     }
+  }
+
+  Future<void> _payReminder(
+    BuildContext context,
+    WidgetRef ref,
+    ExpenseReminder reminder,
+  ) async {
+    final uid = ref.read(authRepositoryProvider).currentUid;
+    if (uid == null) return;
+    try {
+      await ref.read(expenseRepositoryProvider).markReminderPaid(
+            reminder: reminder,
+            recordedBy: uid,
+          );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${reminder.title} recorded as paid for this month.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErrorFormatter.friendlyMessage(e))),
+        );
+      }
+    }
+  }
+}
+
+class _MonthlyReminderCard extends StatelessWidget {
+  const _MonthlyReminderCard({
+    required this.reminder,
+    required this.nowAddis,
+    required this.currencyLabel,
+    required this.onPay,
+    required this.onDelete,
+  });
+
+  final ExpenseReminder reminder;
+  final DateTime nowAddis;
+  final String currencyLabel;
+  final VoidCallback onPay;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPaid = reminder.isPaidForMonth(nowAddis);
+    final isDue = reminder.isDueOrUpcoming(nowAddis);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: isDue ? AppColors.warningOrangeBg : AppColors.surfaceWhite,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: isDue
+              ? AppColors.warningOrange.withValues(alpha: 0.45)
+              : AppColors.borderLight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  reminder.title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  'Due ${DateFormat('dd/MM/yyyy').format(reminder.nextDueDate)} • ${CurrencyFormatter.formatEtb(reminder.amountMinor, currencyLabel: currencyLabel)}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          if (isPaid)
+            const Chip(
+              label: Text('Paid'),
+              backgroundColor: AppColors.positiveGreenBg,
+              labelStyle: TextStyle(
+                color: AppColors.positiveGreen,
+                fontWeight: FontWeight.w700,
+              ),
+            )
+          else
+            ElevatedButton(
+              onPressed: onPay,
+              style: ElevatedButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+              ),
+              child: const Text('Pay & Record'),
+            ),
+          IconButton(
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              size: 19,
+              color: AppColors.textMuted,
+            ),
+            onPressed: onDelete,
+          ),
+        ],
+      ),
+    );
   }
 }

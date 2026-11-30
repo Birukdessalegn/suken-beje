@@ -4,6 +4,7 @@ enum AppNotificationType {
   outOfStock,
   lowStock,
   pendingInvite,
+  expenseDue,
   syncConflict,
   syncPending,
 }

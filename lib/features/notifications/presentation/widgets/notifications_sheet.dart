@@ -174,6 +174,12 @@ class NotificationsSheet extends ConsumerWidget {
           AppColors.primaryPurple,
           AppColors.surfaceLightPurple,
         );
+      case AppNotificationType.expenseDue:
+        return (
+          Icons.receipt_long_rounded,
+          AppColors.warningOrange,
+          AppColors.warningOrangeBg,
+        );
       case AppNotificationType.syncConflict:
         return (
           Icons.sync_problem_rounded,

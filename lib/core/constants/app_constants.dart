@@ -22,6 +22,7 @@ abstract final class AppConstants {
   static const String productsSubcollection = 'products';
   static const String salesSubcollection = 'sales';
   static const String expensesSubcollection = 'expenses';
+  static const String expenseRemindersSubcollection = 'expense_reminders';
   static const String suppliersSubcollection = 'suppliers';
   static const String purchasesSubcollection = 'purchases';
   static const String invitationsSubcollection = 'invitations';
