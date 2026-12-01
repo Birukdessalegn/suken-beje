@@ -169,6 +169,29 @@ service cloud.firestore {
     //   - details: map|null (optional, <= 30 keys)
     //   - createdAt: timestamp (required, immutable)
     //
+    // Subcollection: shops/{shopId}/loans
+    // Document ID: {loanId}
+    // Fields:
+    //   - shopId: string (required, immutable, 1..128 chars, == shopId on create)
+    //   - productId: string (required, immutable, 1..128 chars)
+    //   - productName: string (required, 1..150 chars)
+    //   - unit: string (required, 1..30 chars)
+    //   - quantity: number (required, > 0)
+    //   - costPriceMinor: int (required, >= 0)
+    //   - agreedUnitPriceMinor: int (required, >= 0)
+    //   - agreedTotalMinor: int (required, >= 0)
+    //   - borrowerShopName: string (required, 1..150 chars)
+    //   - borrowerPhone: string|null (optional, 0..25 chars)
+    //   - notes: string|null (optional, 0..500 chars)
+    //   - status: string (required, in ['lent', 'paid', 'returned'], == 'lent' on create)
+    //   - lentBy: string (required, immutable, 1..128 chars, == request.auth.uid on create)
+    //   - lentByName: string|null (optional, 0..100 chars)
+    //   - paymentMethod: string|null (optional, 0..32 chars)
+    //   - saleId: string|null (optional, 0..128 chars)
+    //   - lentAt: timestamp (required, immutable)
+    //   - settledAt: timestamp|null (optional)
+    //   - updatedAt: timestamp (required)
+    //
     // ===============================================================
 
     // ===============================================================
@@ -592,6 +615,40 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidLoan(data) {
+      return hasOnlyAllowedFields([
+          'shopId', 'productId', 'productName', 'unit', 'quantity',
+          'costPriceMinor', 'agreedUnitPriceMinor', 'agreedTotalMinor',
+          'borrowerShopName', 'borrowerPhone', 'notes', 'status',
+          'lentBy', 'lentByName', 'paymentMethod', 'saleId',
+          'lentAt', 'settledAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'shopId', 'productId', 'productName', 'unit', 'quantity',
+          'costPriceMinor', 'agreedUnitPriceMinor', 'agreedTotalMinor',
+          'borrowerShopName', 'status', 'lentBy', 'lentAt', 'updatedAt'
+        ]) &&
+        validStringLength('shopId', 1, 128) &&
+        validStringLength('productId', 1, 128) &&
+        validStringLength('productName', 1, 150) &&
+        validStringLength('unit', 1, 30) &&
+        isPositiveNumber(data.quantity) &&
+        isNonNegativeInt(data.costPriceMinor) &&
+        isNonNegativeInt(data.agreedUnitPriceMinor) &&
+        isNonNegativeInt(data.agreedTotalMinor) &&
+        validStringLength('borrowerShopName', 1, 150) &&
+        isValidOptionalString('borrowerPhone', 0, 25) &&
+        isValidOptionalString('notes', 0, 500) &&
+        data.status in ['lent', 'paid', 'returned'] &&
+        validStringLength('lentBy', 1, 128) &&
+        isValidOptionalString('lentByName', 0, 100) &&
+        isValidOptionalString('paymentMethod', 0, 32) &&
+        isValidOptionalString('saleId', 0, 128) &&
+        data.lentAt is timestamp &&
+        (!('settledAt' in data) || data.settledAt == null || data.settledAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -781,6 +838,21 @@ service cloud.firestore {
           );
         allow update: if false;
         allow delete: if false;
+      }
+
+      // Loans: neighbor shop item loans; readable by active members,
+      // creatable/updatable by owner/inventory_manager/sales_person, deletable by owner.
+      match /loans/{loanId} {
+        allow read: if isActiveMember(shopId);
+        allow create: if hasShopRole(shopId, ['owner', 'inventory_manager', 'sales_person']) &&
+          request.resource.data.shopId == shopId &&
+          request.resource.data.lentBy == request.auth.uid &&
+          request.resource.data.status == 'lent' &&
+          isValidLoan(request.resource.data);
+        allow update: if hasShopRole(shopId, ['owner', 'inventory_manager', 'sales_person']) &&
+          isValidLoan(request.resource.data) &&
+          areImmutableFieldsUnchanged(['shopId', 'productId', 'lentBy', 'lentAt']);
+        allow delete: if isShopOwner(shopId);
       }
     }
 
