@@ -10,6 +10,7 @@ import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/error_formatter.dart';
 import 'package:suken_beje/core/utils/ethiopian_phone_utils.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
+import 'package:suken_beje/features/authentication/presentation/providers/biometric_lock_provider.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/app_buttons.dart';
@@ -104,6 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _navigateAfterSignIn(String uid) async {
+    ref.read(biometricLockProvider.notifier).markUnlockedForSession();
     final profile = await ref.read(authRepositoryProvider).getUserProfile(uid);
     if (!mounted) return;
     if (profile == null || !profile.hasCompletedProfile) {

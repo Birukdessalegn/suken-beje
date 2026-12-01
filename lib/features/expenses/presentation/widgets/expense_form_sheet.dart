@@ -5,6 +5,7 @@ import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/currency_formatter.dart';
 import 'package:suken_beje/core/utils/date_time_utils.dart';
+import 'package:suken_beje/core/utils/error_formatter.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/expenses/domain/entities/expense.dart';
 import 'package:suken_beje/features/expenses/presentation/providers/expense_providers.dart';
@@ -129,7 +130,7 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
       if (!mounted) return;
       setState(() {
         _isSaving = false;
-        _error = e.toString();
+        _error = ErrorFormatter.friendlyMessage(e);
       });
     }
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:suken_beje/config/localization/locale_provider.dart';
 import 'package:suken_beje/core/routing/app_router.dart';
 import 'package:suken_beje/core/theme/app_theme.dart';
+import 'package:suken_beje/features/authentication/presentation/widgets/biometric_lock_gate.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 
 class SukenBejeApp extends ConsumerWidget {
@@ -21,6 +22,8 @@ class SukenBejeApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
+      builder: (context, child) =>
+          BiometricLockGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }

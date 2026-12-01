@@ -54,10 +54,9 @@ class ExpensesScreen extends ConsumerWidget {
                 onPressed: () async {
                   final saved = await MonthlyBillSheet.show(context);
                   if (saved == true && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Monthly bill reminder saved.'),
-                      ),
+                    await _showSavedDialog(
+                      context,
+                      'Monthly bill reminder saved.',
                     );
                   }
                 },
@@ -228,10 +227,29 @@ class ExpensesScreen extends ConsumerWidget {
       builder: (_) => ExpenseFormSheet(existing: existing),
     );
     if (saved == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Expense saved.')),
-      );
+      await _showSavedDialog(context, 'Expense saved.');
     }
+  }
+
+  Future<void> _showSavedDialog(BuildContext context, String message) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(
+          Icons.check_circle_rounded,
+          color: AppColors.positiveGreen,
+          size: 44,
+        ),
+        title: const Text('Saved!'),
+        content: Text(message, textAlign: TextAlign.center),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _confirmDelete(

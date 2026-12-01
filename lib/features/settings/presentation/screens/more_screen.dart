@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:suken_beje/config/localization/locale_provider.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
@@ -8,6 +9,7 @@ import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/error_formatter.dart';
 import 'package:suken_beje/core/utils/ethiopian_phone_utils.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
+import 'package:suken_beje/features/authentication/presentation/providers/biometric_lock_provider.dart';
 import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/features/sync/presentation/providers/sync_providers.dart';
@@ -166,6 +168,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     final hasGoogle = linkedProviders.contains('google.com');
     final hasPhone = linkedProviders.contains('phone');
     final syncState = ref.watch(syncControllerProvider);
+    final biometricState = ref.watch(biometricLockProvider);
 
     return Scaffold(
       body: Column(
@@ -285,6 +288,44 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
+              if (biometricState.isSupported) ...[
+                const SectionHeader(title: 'Security'),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceWhite,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: AppColors.borderLight),
+                    boxShadow: AppShadows.card,
+                  ),
+                  child: SwitchListTile(
+                    secondary: const Icon(
+                      Icons.fingerprint_rounded,
+                      color: AppColors.primaryPurple,
+                    ),
+                    title: const Text('Fingerprint / Face Lock'),
+                    subtitle: const Text(
+                      'Require biometric unlock when opening the app',
+                    ),
+                    value: biometricState.isEnabled,
+                    onChanged: (enabled) async {
+                      final ok = await ref
+                          .read(biometricLockProvider.notifier)
+                          .setEnabled(enabled);
+                      if (!ok && context.mounted && enabled) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Biometric verification was cancelled or failed.',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+              ],
               const SectionHeader(title: 'Offline & Sync'),
               const SizedBox(height: AppSpacing.sm),
               Container(
@@ -417,6 +458,56 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     fontSize: 12,
                     color: AppColors.textMuted,
                   ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      'DEVELOPED BY',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.5,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceLightPurple,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(
+                          color: AppColors.primaryPurple.withValues(alpha: 0.14),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 14,
+                            color: AppColors.champagneGold,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Ambbatech',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.3,
+                              color: AppColors.primaryPurple,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
