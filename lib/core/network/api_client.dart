@@ -18,11 +18,9 @@ class ApiException implements Exception {
 }
 
 abstract final class ApiConfig {
-  /// Override at build time with:
-  /// `--dart-define=API_BASE_URL=https://api.yourdomain.com/api`
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://api.sukenbeje.com/api',
+    defaultValue: 'https://suken-beje.ambbatech.com/api',
   );
 }
 
