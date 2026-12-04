@@ -51,61 +51,12 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
   }
 
   Future<void> _linkPhone() async {
-    final l10n = AppLocalizations.of(context);
-    final phoneCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
     final normalized = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          0,
-          AppSpacing.xl,
-          MediaQuery.viewInsetsOf(sheetCtx).bottom + AppSpacing.xl,
-        ),
-        child: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.linkPhoneAccount,
-                style: Theme.of(sheetCtx).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              PhoneNumberField(
-                controller: phoneCtrl,
-                labelText: l10n.phoneNumberLabel,
-                hintText: l10n.phoneNumberHint,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return l10n.phoneValidationEmpty;
-                  }
-                  if (!EthiopianPhoneUtils.isValid(v)) {
-                    return l10n.phoneValidationInvalid;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              PrimaryButton(
-                label: l10n.sendOtpButton,
-                onPressed: () {
-                  if (!formKey.currentState!.validate()) return;
-                  final phone = EthiopianPhoneUtils.normalize(phoneCtrl.text);
-                  if (phone != null) Navigator.pop(sheetCtx, phone);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
+      builder: (_) => const _LinkPhoneSheet(),
     );
-    phoneCtrl.dispose();
     if (normalized == null || !mounted) return;
 
     setState(() => _isLinking = true);
@@ -516,6 +467,74 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
       ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LinkPhoneSheet extends StatefulWidget {
+  const _LinkPhoneSheet();
+
+  @override
+  State<_LinkPhoneSheet> createState() => _LinkPhoneSheetState();
+}
+
+class _LinkPhoneSheetState extends State<_LinkPhoneSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _phoneCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        0,
+        AppSpacing.xl,
+        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.linkPhoneAccount,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            PhoneNumberField(
+              controller: _phoneCtrl,
+              labelText: l10n.phoneNumberLabel,
+              hintText: l10n.phoneNumberHint,
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) {
+                  return l10n.phoneValidationEmpty;
+                }
+                if (!EthiopianPhoneUtils.isValid(v)) {
+                  return l10n.phoneValidationInvalid;
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            PrimaryButton(
+              label: l10n.sendOtpButton,
+              onPressed: () {
+                if (!_formKey.currentState!.validate()) return;
+                final phone = EthiopianPhoneUtils.normalize(_phoneCtrl.text);
+                if (phone != null) Navigator.pop(context, phone);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

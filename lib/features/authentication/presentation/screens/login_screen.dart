@@ -86,64 +86,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _signInWithEmailOtp() async {
-    final emailCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
     final enteredEmail = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          0,
-          AppSpacing.xl,
-          MediaQuery.viewInsetsOf(sheetCtx).bottom + AppSpacing.xl,
-        ),
-        child: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Sign in with Email OTP',
-                style: Theme.of(sheetCtx).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'We will send a 6-digit verification code to your email.',
-                style: Theme.of(sheetCtx).textTheme.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email Address',
-                  prefixIcon: Icon(Icons.email_outlined),
-                ),
-                validator: (v) {
-                  if (v == null || !v.trim().contains('@')) {
-                    return 'Enter a valid email address';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              PrimaryButton(
-                label: 'Send Email Code',
-                onPressed: () {
-                  if (!formKey.currentState!.validate()) return;
-                  Navigator.pop(sheetCtx, emailCtrl.text.trim().toLowerCase());
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
+      builder: (_) => const _EmailOtpSheet(),
     );
-    emailCtrl.dispose();
     if (enteredEmail == null || !mounted) return;
 
     setState(() {
@@ -482,6 +430,78 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+
+class _EmailOtpSheet extends StatefulWidget {
+  const _EmailOtpSheet();
+
+  @override
+  State<_EmailOtpSheet> createState() => _EmailOtpSheetState();
+}
+
+class _EmailOtpSheetState extends State<_EmailOtpSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        0,
+        AppSpacing.xl,
+        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Sign in with Email OTP',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'We will send a 6-digit verification code to your email.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextFormField(
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email Address',
+                prefixIcon: Icon(Icons.email_outlined),
+              ),
+              validator: (v) {
+                if (v == null || !v.trim().contains('@')) {
+                  return 'Enter a valid email address';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            PrimaryButton(
+              label: 'Send Email Code',
+              onPressed: () {
+                if (!_formKey.currentState!.validate()) return;
+                Navigator.pop(context, _emailCtrl.text.trim().toLowerCase());
+              },
+            ),
+          ],
         ),
       ),
     );

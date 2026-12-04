@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:suken_beje/config/firebase/firebase_config.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
@@ -45,11 +44,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Future<void> _resolveNavigation() async {
     await Future<void>.delayed(const Duration(milliseconds: 1400));
     if (!mounted || _navigated) return;
-
-    if (!FirebaseConfig.isInitialized) {
-      _go(AppRoutes.login);
-      return;
-    }
 
     final uid = ref.read(authRepositoryProvider).currentUid;
     if (uid == null) {
