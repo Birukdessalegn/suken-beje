@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('+251'), findsOneWidget);
-    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue with Email OTP'), findsOneWidget);
 
     await tester.tap(find.text('Send Verification Code'));
     await tester.pumpAndSettle();

@@ -1,21 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:suken_beje/core/network/api_client.dart';
 import 'package:suken_beje/core/permissions/shop_role.dart';
-import 'package:suken_beje/features/inventory/data/datasources/firestore_inventory_datasource.dart';
-import 'package:suken_beje/features/inventory/data/repositories/inventory_repository_impl.dart';
+import 'package:suken_beje/features/inventory/data/repositories/api_inventory_repository.dart';
 import 'package:suken_beje/features/inventory/domain/entities/product.dart';
 import 'package:suken_beje/features/inventory/domain/entities/stock_movement.dart';
 import 'package:suken_beje/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/features/sync/presentation/providers/sync_providers.dart';
 
-final firestoreInventoryDataSourceProvider =
-    Provider<FirestoreInventoryDataSource>((ref) {
-  return FirestoreInventoryDataSource();
-});
-
 final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) {
-  return InventoryRepositoryImpl(
-    ref.watch(firestoreInventoryDataSourceProvider),
+  return ApiInventoryRepository(
+    ref.watch(apiClientProvider),
     isOnline: () => ref.read(syncControllerProvider).isOnline,
     enqueueOffline: (op) => ref.read(syncControllerProvider.notifier).enqueue(op),
   );

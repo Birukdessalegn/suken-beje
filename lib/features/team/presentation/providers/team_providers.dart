@@ -1,22 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:suken_beje/core/network/api_client.dart';
 import 'package:suken_beje/core/permissions/shop_role.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/sales/presentation/providers/sales_providers.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
-import 'package:suken_beje/features/team/data/datasources/firestore_team_datasource.dart';
-import 'package:suken_beje/features/team/data/repositories/team_repository_impl.dart';
+import 'package:suken_beje/features/team/data/repositories/api_team_repository.dart';
 import 'package:suken_beje/features/team/domain/entities/audit_log_entry.dart';
 import 'package:suken_beje/features/team/domain/entities/shop_invitation.dart';
 import 'package:suken_beje/features/team/domain/entities/team_member.dart';
 import 'package:suken_beje/features/team/domain/repositories/team_repository.dart';
 
-final firestoreTeamDataSourceProvider =
-    Provider<FirestoreTeamDataSource>((ref) {
-  return FirestoreTeamDataSource();
-});
-
 final teamRepositoryProvider = Provider<TeamRepository>((ref) {
-  return TeamRepositoryImpl(ref.watch(firestoreTeamDataSourceProvider));
+  return ApiTeamRepository(ref.watch(apiClientProvider));
 });
 
 final canManageTeamProvider = Provider<bool>((ref) {

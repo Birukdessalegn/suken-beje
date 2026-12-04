@@ -44,6 +44,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             verificationId: (extra['verificationId'] as String?) ?? '',
             resendToken: extra['resendToken'] as int?,
             isLinking: (extra['isLinking'] as bool?) ?? false,
+            isEmailOtp: (extra['isEmailOtp'] as bool?) ?? false,
           );
         },
       ),

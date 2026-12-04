@@ -9,6 +9,7 @@ import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
 import 'package:suken_beje/core/utils/error_formatter.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
+import 'package:suken_beje/features/authentication/presentation/providers/biometric_lock_provider.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/shared/widgets/app_buttons.dart';
@@ -22,12 +23,14 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
     required this.verificationId,
     this.resendToken,
     this.isLinking = false,
+    this.isEmailOtp = false,
   });
 
   final String phoneNumber;
   final String verificationId;
   final int? resendToken;
   final bool isLinking;
+  final bool isEmailOtp;
 
   @override
   ConsumerState<OtpVerificationScreen> createState() =>
@@ -105,22 +108,30 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
     try {
       final repo = ref.read(authRepositoryProvider);
+      final apiAuth = ref.read(apiAuthRepositoryProvider);
       if (widget.isLinking) {
-        await repo.linkPhoneCredential(
-          verificationId: _verificationId,
-          smsCode: code,
-        );
+        if (widget.isEmailOtp) {
+          await apiAuth.linkEmailVerify(email: widget.phoneNumber, code: code);
+        } else {
+          await repo.linkPhoneCredential(
+            verificationId: _verificationId,
+            smsCode: code,
+          );
+        }
         if (!mounted) return;
         ref.invalidate(currentUserProfileProvider);
         context.pop(true);
         return;
       }
 
-      final uid = await repo.verifyOtp(
-        verificationId: _verificationId,
-        smsCode: code,
-      );
+      final uid = widget.isEmailOtp
+          ? await apiAuth.verifyEmailOtp(email: widget.phoneNumber, code: code)
+          : await repo.verifyOtp(
+              verificationId: _verificationId,
+              smsCode: code,
+            );
       if (!mounted) return;
+      ref.read(biometricLockProvider.notifier).markUnlockedForSession();
 
       final profile = await repo.getUserProfile(uid);
       if (!mounted) return;
@@ -148,6 +159,20 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   Future<void> _resendOtp() async {
     if (_secondsRemaining > 0) return;
     setState(() => _errorMessage = null);
+
+    if (widget.isEmailOtp) {
+      try {
+        await ref
+            .read(apiAuthRepositoryProvider)
+            .sendEmailOtp(widget.phoneNumber);
+        if (mounted) _startCountdown();
+      } catch (e) {
+        if (mounted) {
+          setState(() => _errorMessage = ErrorFormatter.friendlyMessage(e));
+        }
+      }
+      return;
+    }
 
     await ref.read(authRepositoryProvider).verifyPhoneNumber(
           phoneNumber: widget.phoneNumber,

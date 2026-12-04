@@ -85,16 +85,85 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  Future<void> _signInWithGoogle() async {
+  Future<void> _signInWithEmailOtp() async {
+    final emailCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    final enteredEmail = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          0,
+          AppSpacing.xl,
+          MediaQuery.viewInsetsOf(sheetCtx).bottom + AppSpacing.xl,
+        ),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Sign in with Email OTP',
+                style: Theme.of(sheetCtx).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'We will send a 6-digit verification code to your email.',
+                style: Theme.of(sheetCtx).textTheme.bodySmall,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TextFormField(
+                controller: emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email Address',
+                  prefixIcon: Icon(Icons.email_outlined),
+                ),
+                validator: (v) {
+                  if (v == null || !v.trim().contains('@')) {
+                    return 'Enter a valid email address';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              PrimaryButton(
+                label: 'Send Email Code',
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) return;
+                  Navigator.pop(sheetCtx, emailCtrl.text.trim().toLowerCase());
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    emailCtrl.dispose();
+    if (enteredEmail == null || !mounted) return;
+
     setState(() {
       _isGoogleLoading = true;
       _errorMessage = null;
     });
 
     try {
-      final uid = await ref.read(authRepositoryProvider).signInWithGoogle();
+      await ref.read(apiAuthRepositoryProvider).sendEmailOtp(enteredEmail);
       if (!mounted) return;
-      await _navigateAfterSignIn(uid);
+      setState(() => _isGoogleLoading = false);
+      context.push(
+        AppRoutes.otpVerification,
+        extra: {
+          'phoneNumber': enteredEmail,
+          'verificationId': enteredEmail,
+          'isLinking': false,
+          'isEmailOtp': true,
+        },
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -342,14 +411,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               SecondaryButton(
-                                label: l10n.continueWithGoogle,
+                                label: 'Continue with Email OTP',
                                 isLoading: _isGoogleLoading,
                                 leading: const Icon(
-                                  Icons.g_mobiledata_rounded,
-                                  size: 26,
-                                  color: AppColors.textDarkNavy,
+                                  Icons.email_outlined,
+                                  size: 22,
+                                  color: AppColors.primaryPurple,
                                 ),
-                                onPressed: isBusy ? null : _signInWithGoogle,
+                                onPressed: isBusy ? null : _signInWithEmailOtp,
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               Text(

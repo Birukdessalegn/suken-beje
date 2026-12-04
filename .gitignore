@@ -93,3 +93,6 @@ macos/firebase_app_id_file.json
 .env.*
 # Widget Preview related
 .widget_preview/
+
+# Separate backend repository
+/backend/

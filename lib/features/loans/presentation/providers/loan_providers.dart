@@ -1,17 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:suken_beje/features/loans/data/datasources/firestore_loan_datasource.dart';
-import 'package:suken_beje/features/loans/data/repositories/loan_repository_impl.dart';
+import 'package:suken_beje/core/network/api_client.dart';
+import 'package:suken_beje/features/loans/data/repositories/api_loan_repository.dart';
 import 'package:suken_beje/features/loans/domain/entities/item_loan.dart';
 import 'package:suken_beje/features/loans/domain/repositories/loan_repository.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 
-final firestoreLoanDataSourceProvider =
-    Provider<FirestoreLoanDataSource>((ref) {
-  return FirestoreLoanDataSource();
-});
-
 final loanRepositoryProvider = Provider<LoanRepository>((ref) {
-  return LoanRepositoryImpl(ref.watch(firestoreLoanDataSourceProvider));
+  return ApiLoanRepository(ref.watch(apiClientProvider));
 });
 
 final shopLoansProvider = StreamProvider<List<ItemLoan>>((ref) {

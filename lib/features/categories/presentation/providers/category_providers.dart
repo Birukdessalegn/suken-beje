@@ -1,17 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:suken_beje/features/categories/data/datasources/firestore_category_datasource.dart';
-import 'package:suken_beje/features/categories/data/repositories/category_repository_impl.dart';
+import 'package:suken_beje/core/network/api_client.dart';
+import 'package:suken_beje/features/categories/data/repositories/api_category_repository.dart';
 import 'package:suken_beje/features/categories/domain/entities/shop_category.dart';
 import 'package:suken_beje/features/categories/domain/repositories/category_repository.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 
-final firestoreCategoryDataSourceProvider =
-    Provider<FirestoreCategoryDataSource>((ref) {
-  return FirestoreCategoryDataSource();
-});
-
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
-  return CategoryRepositoryImpl(ref.watch(firestoreCategoryDataSourceProvider));
+  return ApiCategoryRepository(ref.watch(apiClientProvider));
 });
 
 /// Real-time stream of categories for the currently active shop.

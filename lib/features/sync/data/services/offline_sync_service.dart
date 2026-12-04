@@ -1,11 +1,7 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:suken_beje/config/firebase/firebase_config.dart';
-import 'package:suken_beje/core/constants/app_constants.dart';
-import 'package:suken_beje/core/utils/date_time_utils.dart';
-import 'package:suken_beje/features/inventory/data/models/stock_movement_model.dart';
-import 'package:suken_beje/features/inventory/domain/entities/stock_movement.dart';
+import 'package:suken_beje/core/network/api_client.dart';
 import 'package:suken_beje/features/sales/data/models/sale_model.dart';
 import 'package:suken_beje/features/sales/domain/entities/sale.dart';
 import 'package:suken_beje/features/sync/domain/entities/sync_operation.dart';
@@ -20,43 +16,23 @@ class SyncResult {
   final String? conflictMessage;
 }
 
-/// Executes queued [SyncOperation]s against Firestore with idempotency keys
+/// Executes queued [SyncOperation]s against the REST API with idempotency keys
 /// and graceful multi-device stock conflict handling.
 class OfflineSyncService {
-  OfflineSyncService({FirebaseFirestore? firestore})
-      : _firestoreOverride = firestore;
+  OfflineSyncService({ApiClient? api}) : _api = api;
 
-  final FirebaseFirestore? _firestoreOverride;
-
-  FirebaseFirestore get _firestore {
-    if (!FirebaseConfig.isInitialized && _firestoreOverride == null) {
-      throw StateError('Firebase is not initialized.');
-    }
-    return _firestoreOverride ?? FirebaseFirestore.instance;
-  }
-
-  CollectionReference<Map<String, dynamic>> _salesRef(String shopId) =>
-      _firestore
-          .collection(AppConstants.shopsCollection)
-          .doc(shopId)
-          .collection(AppConstants.salesSubcollection);
-
-  CollectionReference<Map<String, dynamic>> _productsRef(String shopId) =>
-      _firestore
-          .collection(AppConstants.shopsCollection)
-          .doc(shopId)
-          .collection(AppConstants.productsSubcollection);
-
-  CollectionReference<Map<String, dynamic>> _movementsRef(String shopId) =>
-      _firestore
-          .collection(AppConstants.shopsCollection)
-          .doc(shopId)
-          .collection(AppConstants.stockMovementsSubcollection);
+  final ApiClient? _api;
 
   /// Returns `true` when [error] is caused by missing network/connectivity
   /// rather than a permanent business/validation failure.
   static bool isOfflineError(Object error) {
     if (error is SocketException) return true;
+    if (error is ApiException) {
+      return error.statusCode == null ||
+          error.statusCode == 502 ||
+          error.statusCode == 503 ||
+          error.statusCode == 504;
+    }
     if (error is FirebaseException) {
       return error.code == 'unavailable' ||
           error.code == 'deadline-exceeded' ||
@@ -70,162 +46,78 @@ class OfflineSyncService {
         msg.contains('socketexception');
   }
 
-  /// Replays a single [SyncOperation] idempotently.
+  /// Replays a single [SyncOperation] idempotently against the REST API.
   Future<SyncResult> processOperation(SyncOperation operation) async {
+    final api = _api;
+    if (api == null) {
+      throw StateError('API client is not configured for sync.');
+    }
+
     switch (operation.type) {
       case SyncOperationType.saleCheckout:
-        return _syncSaleCheckout(operation);
+        return _syncSaleCheckout(api, operation);
       case SyncOperationType.stockAdjustment:
-        return _syncStockAdjustment(operation);
+        return _syncStockAdjustment(api, operation);
     }
   }
 
-  Future<SyncResult> _syncSaleCheckout(SyncOperation operation) async {
+  Future<SyncResult> _syncSaleCheckout(
+    ApiClient api,
+    SyncOperation operation,
+  ) async {
     final shopId = operation.shopId;
-    final payload = operation.payload;
-    final saleId = operation.id;
+    final sale = saleFromJson(operation.payload, shopId: shopId);
 
-    // Idempotency check: if sale already exists on server, do not re-apply.
-    final existingSale = await _salesRef(shopId).doc(saleId).get();
-    if (existingSale.exists) {
-      return const SyncResult();
-    }
-
-    final sale = saleFromJson(payload, shopId: shopId);
-    final now = DateTimeUtils.nowUtc();
-    String? conflictMessage;
-
-    await _firestore.runTransaction((tx) async {
-      final serverSale = await tx.get(_salesRef(shopId).doc(saleId));
-      if (serverSale.exists) return;
-
-      final Map<String, DocumentSnapshot<Map<String, dynamic>>> productSnaps =
-          {};
-      for (final item in sale.items) {
-        productSnaps[item.productId] =
-            await tx.get(_productsRef(shopId).doc(item.productId));
-      }
-
-      tx.set(_salesRef(shopId).doc(saleId), sale.toFirestore());
-
-      for (final item in sale.items) {
-        final snap = productSnaps[item.productId];
-        if (snap == null || !snap.exists) {
-          conflictMessage =
-              'Product "${item.productName}" was deleted before offline sale ${sale.receiptNumber} synced.';
-          continue;
-        }
-
-        final prevQty = (snap.data()!['quantity'] as num?)?.toDouble() ?? 0;
-        final newQty = prevQty - item.quantity;
-        var reason = 'Sale ${sale.receiptNumber} (synced)';
-        if (newQty < 0) {
-          conflictMessage =
-              'Stock conflict for "${item.productName}" (${newQty.toStringAsFixed(1)} ${item.unit}) after syncing ${sale.receiptNumber}.';
-          reason = '$reason [Stock conflict]';
-        }
-
-        tx.update(_productsRef(shopId).doc(item.productId), {
-          'quantity': newQty,
-          'updatedAt': Timestamp.fromDate(now),
-        });
-
-        final movementId = '${saleId}_${item.productId}';
-        final movement = StockMovementModel(
-          id: movementId,
-          shopId: shopId,
-          productId: item.productId,
-          productName: item.productName,
-          type: StockMovementType.sale,
-          quantityDelta: -item.quantity,
-          previousQuantity: prevQty,
-          newQuantity: newQty,
-          reason: reason,
-          actorId: sale.soldBy,
-          createdAt: sale.createdAt,
-        );
-        tx.set(_movementsRef(shopId).doc(movementId), movement.toFirestore());
-      }
-    });
-
-    return SyncResult(
-      hadConflict: conflictMessage != null,
-      conflictMessage: conflictMessage,
+    await api.post(
+      '/shops/$shopId/sales/checkout',
+      body: {
+        'id': sale.id,
+        'receiptNumber': sale.receiptNumber,
+        'items': sale.items
+            .map(
+              (i) => {
+                'productId': i.productId,
+                'productName': i.productName,
+                'quantity': i.quantity,
+              },
+            )
+            .toList(),
+        'discountMinor': sale.discountMinor,
+        'paymentMethod': sale.paymentMethod.value,
+        'customerName': sale.customerName,
+        'notes': sale.notes,
+        'soldByName': sale.soldByName,
+        'allowNegativeOnSync': true,
+      },
     );
+
+    api.notifyChanged('sales_$shopId');
+    api.notifyChanged('products_$shopId');
+    api.notifyChanged('movements_$shopId');
+    return const SyncResult();
   }
 
-  Future<SyncResult> _syncStockAdjustment(SyncOperation operation) async {
+  Future<SyncResult> _syncStockAdjustment(
+    ApiClient api,
+    SyncOperation operation,
+  ) async {
     final shopId = operation.shopId;
     final payload = operation.payload;
-    final movementId = operation.id;
 
-    // Idempotency check: if movement already exists, skip re-applying delta.
-    final existingMovement =
-        await _movementsRef(shopId).doc(movementId).get();
-    if (existingMovement.exists) {
-      return const SyncResult();
-    }
-
-    final productId = payload['productId'] as String;
-    final productName = payload['productName'] as String? ?? '';
-    final quantityDelta = (payload['quantityDelta'] as num).toDouble();
-    final type = StockMovementType.fromString(
-      payload['movementType'] as String? ?? 'adjustment',
+    await api.post(
+      '/shops/$shopId/products/${payload['productId']}/adjust-stock',
+      body: {
+        'movementId': operation.id,
+        'quantityDelta': payload['quantityDelta'],
+        'type': payload['movementType'] ?? 'adjustment',
+        'reason': payload['reason'],
+        'allowNegativeOnSync': true,
+      },
     );
-    final actorId = payload['actorId'] as String;
-    final reason = payload['reason'] as String?;
-    final createdAt =
-        DateTime.tryParse(payload['createdAt'] as String? ?? '')?.toUtc() ??
-            operation.createdAt;
-    final now = DateTimeUtils.nowUtc();
 
-    String? conflictMessage;
-
-    await _firestore.runTransaction((tx) async {
-      final existing = await tx.get(_movementsRef(shopId).doc(movementId));
-      if (existing.exists) return;
-
-      final productRef = _productsRef(shopId).doc(productId);
-      final snap = await tx.get(productRef);
-      if (!snap.exists) {
-        throw StateError('Product "$productName" no longer exists.');
-      }
-
-      final prevQty = (snap.data()?['quantity'] as num?)?.toDouble() ?? 0;
-      final newQty = prevQty + quantityDelta;
-      var effectiveReason = reason;
-      if (newQty < 0) {
-        conflictMessage =
-            'Stock for "$productName" went negative (${newQty.toStringAsFixed(1)}) after offline adjustment.';
-        effectiveReason =
-            '${reason ?? 'Offline adjustment'} [Stock conflict]';
-      }
-
-      tx.update(productRef, {
-        'quantity': newQty,
-        'updatedAt': Timestamp.fromDate(now),
-      });
-
-      final movement = StockMovementModel(
-        id: movementId,
-        shopId: shopId,
-        productId: productId,
-        productName: (snap.data()?['name'] as String?) ?? productName,
-        type: type,
-        quantityDelta: quantityDelta,
-        previousQuantity: prevQty,
-        newQuantity: newQty,
-        reason: effectiveReason,
-        actorId: actorId,
-        createdAt: createdAt,
-      );
-      tx.set(_movementsRef(shopId).doc(movementId), movement.toFirestore());
-    });
-
-    return SyncResult(
-      hadConflict: conflictMessage != null,
-      conflictMessage: conflictMessage,
-    );
+    api.notifyChanged('products_$shopId');
+    api.notifyChanged('movements_$shopId');
+    return const SyncResult();
   }
 
   static Map<String, dynamic> saleToJson(Sale sale) {

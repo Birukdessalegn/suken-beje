@@ -1,22 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:suken_beje/core/network/api_client.dart';
 import 'package:suken_beje/core/permissions/shop_role.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/inventory/domain/entities/product.dart';
-import 'package:suken_beje/features/sales/data/datasources/firestore_sales_datasource.dart';
-import 'package:suken_beje/features/sales/data/repositories/sales_repository_impl.dart';
+import 'package:suken_beje/features/sales/data/repositories/api_sales_repository.dart';
 import 'package:suken_beje/features/sales/domain/entities/sale.dart';
 import 'package:suken_beje/features/sales/domain/repositories/sales_repository.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/features/sync/presentation/providers/sync_providers.dart';
 
-final firestoreSalesDataSourceProvider =
-    Provider<FirestoreSalesDataSource>((ref) {
-  return FirestoreSalesDataSource();
-});
-
 final salesRepositoryProvider = Provider<SalesRepository>((ref) {
-  return SalesRepositoryImpl(
-    ref.watch(firestoreSalesDataSourceProvider),
+  return ApiSalesRepository(
+    ref.watch(apiClientProvider),
     isOnline: () => ref.read(syncControllerProvider).isOnline,
     enqueueOffline: (op) => ref.read(syncControllerProvider.notifier).enqueue(op),
   );

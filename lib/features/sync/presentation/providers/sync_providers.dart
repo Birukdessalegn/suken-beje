@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:suken_beje/config/localization/locale_provider.dart';
+import 'package:suken_beje/core/network/api_client.dart';
 import 'package:suken_beje/features/sales/domain/entities/sale.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
 import 'package:suken_beje/features/sync/data/repositories/outbox_repository.dart';
@@ -66,7 +67,7 @@ final outboxRepositoryProvider = Provider<OutboxRepository>((ref) {
 });
 
 final offlineSyncServiceProvider = Provider<OfflineSyncService>((ref) {
-  return OfflineSyncService();
+  return OfflineSyncService(api: ref.watch(apiClientProvider));
 });
 
 final connectivityResultsProvider = StreamProvider<bool>((ref) async* {

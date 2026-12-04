@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
+import 'package:suken_beje/core/network/api_client.dart';
 import 'package:suken_beje/features/authentication/data/datasources/firebase_auth_datasource.dart';
 import 'package:suken_beje/features/sales/data/datasources/firestore_sales_datasource.dart';
 
@@ -10,6 +11,9 @@ import 'package:suken_beje/features/sales/data/datasources/firestore_sales_datas
 /// in the UI.
 abstract final class ErrorFormatter {
   static String friendlyMessage(Object error) {
+    if (error is ApiException) {
+      return error.message;
+    }
     if (error is AuthDataException) {
       return error.message;
     }

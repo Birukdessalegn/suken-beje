@@ -1,18 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:suken_beje/config/localization/locale_provider.dart';
 import 'package:suken_beje/core/constants/app_constants.dart';
+import 'package:suken_beje/core/network/api_client.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
-import 'package:suken_beje/features/shop_management/data/datasources/firestore_shop_datasource.dart';
-import 'package:suken_beje/features/shop_management/data/repositories/shop_repository_impl.dart';
+import 'package:suken_beje/features/shop_management/data/repositories/api_shop_repository.dart';
 import 'package:suken_beje/features/shop_management/domain/entities/shop.dart';
 import 'package:suken_beje/features/shop_management/domain/repositories/shop_repository.dart';
 
-final firestoreShopDataSourceProvider = Provider<FirestoreShopDataSource>((ref) {
-  return FirestoreShopDataSource();
-});
-
 final shopRepositoryProvider = Provider<ShopRepository>((ref) {
-  return ShopRepositoryImpl(ref.watch(firestoreShopDataSourceProvider));
+  return ApiShopRepository(ref.watch(apiClientProvider));
 });
 
 /// All shops accessible by the signed-in user.
