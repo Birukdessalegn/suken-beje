@@ -53,6 +53,17 @@ class ApiAuthRepository implements AuthRepository {
   }) =>
       _ds.verifyEmailOtp(email: email, code: code);
 
+  Future<String> verifyInvitationCode({
+    String? email,
+    String? phoneNumber,
+    required String code,
+  }) =>
+      _ds.verifyInvitationCode(
+        email: email,
+        phoneNumber: phoneNumber,
+        code: code,
+      );
+
   Future<void> linkEmailVerify({
     required String email,
     required String code,

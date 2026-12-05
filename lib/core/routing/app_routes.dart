@@ -2,6 +2,7 @@
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';
+  static const String invitationJoin = '/join-invitation';
   static const String otpVerification = '/otp';
   static const String onboardingProfile = '/onboarding/profile';
   static const String onboardingShop = '/onboarding/shop';

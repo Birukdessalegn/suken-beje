@@ -82,6 +82,26 @@ class ApiAuthDataSource {
     return user.uid;
   }
 
+  Future<String> verifyInvitationCode({
+    String? email,
+    String? phoneNumber,
+    required String code,
+  }) async {
+    final data = await _api.post(
+      '/invitations/verify-code',
+      body: {
+        if (email != null) 'email': email.trim().toLowerCase(),
+        if (phoneNumber != null) 'phoneNumber': phoneNumber.trim(),
+        'code': code.trim(),
+      },
+    ) as Map<String, dynamic>;
+    final token = data['token'] as String;
+    final user = _userFromJson(data['user'] as Map<String, dynamic>);
+    _cachedUser = user;
+    await _api.saveSession(token: token, uid: user.uid);
+    return data['shopId'] as String;
+  }
+
   Future<void> sendSmsOtp(String phoneNumber) async {
     await _api.post(
       '/auth/sms-otp/send',

@@ -1,9 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:suken_beje/core/routing/app_back_button_listener.dart';
 import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/features/authentication/presentation/screens/login_screen.dart';
+import 'package:suken_beje/features/authentication/presentation/screens/invitation_join_screen.dart';
 import 'package:suken_beje/features/authentication/presentation/screens/otp_verification_screen.dart';
 import 'package:suken_beje/features/authentication/presentation/screens/splash_screen.dart';
+import 'package:suken_beje/features/authentication/presentation/providers/biometric_lock_provider.dart';
 import 'package:suken_beje/features/categories/presentation/screens/categories_screen.dart';
 import 'package:suken_beje/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:suken_beje/features/expenses/presentation/screens/expenses_screen.dart';
@@ -24,6 +28,14 @@ import 'package:suken_beje/features/team/presentation/screens/team_screen.dart';
 import 'package:suken_beje/shared/widgets/main_shell_scaffold.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  Widget withAppBackButton(BuildContext context, Widget child) {
+    return AppBackButtonListener(
+      router: GoRouter.of(context),
+      lockApp: () => ref.read(biometricLockProvider.notifier).lockForAppExit(),
+      child: child,
+    );
+  }
+
   return GoRouter(
     initialLocation: AppRoutes.splash,
     routes: [
@@ -34,6 +46,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.invitationJoin,
+        builder: (context, state) => const InvitationJoinScreen(),
       ),
       GoRoute(
         path: AppRoutes.otpVerification,
@@ -64,26 +80,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.reports,
-        builder: (context, state) => const ReportsScreen(),
+        builder: (context, state) =>
+            withAppBackButton(context, const ReportsScreen()),
       ),
       GoRoute(
         path: AppRoutes.expenses,
-        builder: (context, state) => const ExpensesScreen(),
+        builder: (context, state) =>
+            withAppBackButton(context, const ExpensesScreen()),
       ),
       GoRoute(
         path: AppRoutes.loans,
-        builder: (context, state) => const LentItemsScreen(),
+        builder: (context, state) =>
+            withAppBackButton(context, const LentItemsScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return MainShellScaffold(navigationShell: navigationShell);
+          return withAppBackButton(
+            context,
+            MainShellScaffold(navigationShell: navigationShell),
+          );
         },
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppRoutes.dashboard,
-                builder: (context, state) => const DashboardScreen(),
+                builder: (context, state) =>
+                    withAppBackButton(context, const DashboardScreen()),
               ),
             ],
           ),
@@ -91,30 +114,42 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.inventory,
-                builder: (context, state) => const InventoryScreen(),
+                builder: (context, state) =>
+                    withAppBackButton(context, const InventoryScreen()),
                 routes: [
                   GoRoute(
                     path: 'add',
-                    builder: (context, state) => const ProductFormScreen(),
+                    builder: (context, state) =>
+                        withAppBackButton(context, const ProductFormScreen()),
                   ),
                   GoRoute(
                     path: 'categories',
-                    builder: (context, state) => const CategoriesScreen(),
+                    builder: (context, state) =>
+                        withAppBackButton(context, const CategoriesScreen()),
                   ),
                   GoRoute(
                     path: 'scan',
-                    builder: (context, state) => const BarcodeScannerScreen(),
+                    builder: (context, state) => withAppBackButton(
+                      context,
+                      const BarcodeScannerScreen(),
+                    ),
                   ),
                   GoRoute(
                     path: ':productId',
-                    builder: (context, state) => ProductDetailScreen(
-                      productId: state.pathParameters['productId']!,
+                    builder: (context, state) => withAppBackButton(
+                      context,
+                      ProductDetailScreen(
+                        productId: state.pathParameters['productId']!,
+                      ),
                     ),
                     routes: [
                       GoRoute(
                         path: 'edit',
-                        builder: (context, state) => ProductFormScreen(
-                          productId: state.pathParameters['productId'],
+                        builder: (context, state) => withAppBackButton(
+                          context,
+                          ProductFormScreen(
+                            productId: state.pathParameters['productId'],
+                          ),
                         ),
                       ),
                     ],
@@ -127,17 +162,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.sales,
-                builder: (context, state) => const PosScreen(),
+                builder: (context, state) =>
+                    withAppBackButton(context, const PosScreen()),
                 routes: [
                   GoRoute(
                     path: 'history',
-                    builder: (context, state) => const SalesHistoryScreen(),
+                    builder: (context, state) => withAppBackButton(
+                      context,
+                      const SalesHistoryScreen(),
+                    ),
                   ),
                   GoRoute(
                     path: 'receipt/:saleId',
-                    builder: (context, state) => ReceiptScreen(
-                      saleId: state.pathParameters['saleId']!,
-                      initialSale: state.extra as Sale?,
+                    builder: (context, state) => withAppBackButton(
+                      context,
+                      ReceiptScreen(
+                        saleId: state.pathParameters['saleId']!,
+                        initialSale: state.extra as Sale?,
+                      ),
                     ),
                   ),
                 ],
@@ -148,7 +190,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.team,
-                builder: (context, state) => const TeamScreen(),
+                builder: (context, state) =>
+                    withAppBackButton(context, const TeamScreen()),
               ),
             ],
           ),
@@ -156,7 +199,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.more,
-                builder: (context, state) => const MoreScreen(),
+                builder: (context, state) =>
+                    withAppBackButton(context, const MoreScreen()),
               ),
             ],
           ),

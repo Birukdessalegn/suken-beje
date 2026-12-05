@@ -40,7 +40,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _sendOtp() async {
     if (!_formKey.currentState!.validate()) return;
-    final normalizedPhone = EthiopianPhoneUtils.normalize(_phoneController.text);
+    final normalizedPhone =
+        EthiopianPhoneUtils.normalize(_phoneController.text);
     if (normalizedPhone == null) return;
 
     setState(() {
@@ -273,7 +274,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             children: [
                               Text(
                                 l10n.welcomeBackTitle,
-                                style: Theme.of(context).textTheme.headlineMedium,
+                                style:
+                                    Theme.of(context).textTheme.headlineMedium,
                               ),
                               const SizedBox(height: 4),
                               Text(
@@ -337,7 +339,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               Row(
                                 children: [
                                   const Expanded(
-                                    child: Divider(color: AppColors.borderLight),
+                                    child:
+                                        Divider(color: AppColors.borderLight),
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
@@ -353,7 +356,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                   ),
                                   const Expanded(
-                                    child: Divider(color: AppColors.borderLight),
+                                    child:
+                                        Divider(color: AppColors.borderLight),
                                   ),
                                 ],
                               ),
@@ -376,6 +380,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     .textTheme
                                     .bodySmall
                                     ?.copyWith(color: AppColors.textMuted),
+                              ),
+                              TextButton(
+                                onPressed: isBusy
+                                    ? null
+                                    : () => context.push(
+                                          AppRoutes.invitationJoin,
+                                        ),
+                                child: Text(l10n.areYouInvited),
                               ),
                             ],
                           ),
@@ -435,7 +447,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 }
-
 
 class _EmailOtpSheet extends StatefulWidget {
   const _EmailOtpSheet();

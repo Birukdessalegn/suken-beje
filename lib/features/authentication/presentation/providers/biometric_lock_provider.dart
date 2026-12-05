@@ -113,6 +113,18 @@ class BiometricLockController extends StateNotifier<BiometricLockState> {
     }
   }
 
+  Future<bool> lockForAppExit() async {
+    if (!state.isSupported) await init();
+    if (!state.isSupported) return false;
+    await _prefs.setBool(storageKey, true);
+    state = state.copyWith(
+      isEnabled: true,
+      isUnlocked: false,
+      clearError: true,
+    );
+    return true;
+  }
+
   /// Marks the current session unlocked right after a fresh login so the user
   /// isn't immediately prompted again on the same login action.
   void markUnlockedForSession() {
