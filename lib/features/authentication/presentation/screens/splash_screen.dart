@@ -55,17 +55,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       final profile =
           await ref.read(authRepositoryProvider).getUserProfile(uid);
       if (!mounted) return;
-      if (profile == null || !profile.hasCompletedProfile) {
-        _go(AppRoutes.onboardingProfile);
-        return;
-      }
-
       final shops = await ref.read(shopRepositoryProvider).getUserShops(uid);
       if (!mounted) return;
-      if (shops.isEmpty) {
-        _go(AppRoutes.onboardingShop);
-      } else {
+      if (shops.isNotEmpty) {
         _go(AppRoutes.dashboard);
+      } else if (profile == null || !profile.hasCompletedProfile) {
+        _go(AppRoutes.onboardingProfile);
+      } else {
+        _go(AppRoutes.onboardingShop);
       }
     } catch (_) {
       if (mounted) _go(AppRoutes.login);

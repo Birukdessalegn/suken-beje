@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Phone Number'**
   String get phoneNumberLabel;
 
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
   /// No description provided for @phoneNumberHint.
   ///
   /// In en, this message translates to:
@@ -211,6 +217,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter the 6-digit verification code'**
   String get otpInvalid;
+
+  /// No description provided for @areYouInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you invited?'**
+  String get areYouInvited;
+
+  /// No description provided for @invitationJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a shop'**
+  String get invitationJoinTitle;
+
+  /// No description provided for @invitationJoinSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address or phone number that received the invitation, then enter its code.'**
+  String get invitationJoinSubtitle;
+
+  /// No description provided for @invitationEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited email address'**
+  String get invitationEmailLabel;
+
+  /// No description provided for @invitationPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited phone number'**
+  String get invitationPhoneLabel;
+
+  /// No description provided for @invitationCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code'**
+  String get invitationCodeLabel;
+
+  /// No description provided for @invitationCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit invitation code.'**
+  String get invitationCodeInvalid;
+
+  /// No description provided for @invalidEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get invalidEmailAddress;
+
+  /// No description provided for @joinShopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify code and join shop'**
+  String get joinShopButton;
 
   /// No description provided for @onboardingProfileTitle.
   ///
@@ -841,6 +901,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @lockConfirmationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Suken Beje?'**
+  String get lockConfirmationTitle;
+
+  /// No description provided for @lockConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop session stays signed in. When you return, unlock with biometrics or choose email sign-in.'**
+  String get lockConfirmationMessage;
+
+  /// No description provided for @lockAndExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock & Exit'**
+  String get lockAndExit;
+
+  /// No description provided for @biometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric lock is unavailable on this device.'**
+  String get biometricUnavailable;
+
+  /// No description provided for @biometricLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suken Beje Locked'**
+  String get biometricLockTitle;
+
+  /// No description provided for @biometricLockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your fingerprint or face lock to access your shop.'**
+  String get biometricLockMessage;
+
+  /// No description provided for @biometricVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying...'**
+  String get biometricVerifying;
+
+  /// No description provided for @biometricUnlockNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Now'**
+  String get biometricUnlockNow;
+
+  /// No description provided for @biometricEmailFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Use email instead'**
+  String get biometricEmailFallback;
 
   /// No description provided for @save.
   ///

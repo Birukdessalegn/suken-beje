@@ -30,6 +30,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get phoneNumberLabel => 'ስልክ ቁጥር';
 
   @override
+  String get email => 'ኢሜይል';
+
+  @override
   String get phoneNumberHint => '911 234 567';
 
   @override
@@ -69,6 +72,34 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get otpInvalid => 'እባክዎ ባለ 6 አሃዝ የማረጋገጫ ኮድ ያስገቡ';
+
+  @override
+  String get areYouInvited => 'ግብዣ ደርሶዎታል?';
+
+  @override
+  String get invitationJoinTitle => 'ወደ ሱቅ ይቀላቀሉ';
+
+  @override
+  String get invitationJoinSubtitle =>
+      'ግብዣው የደረሰበትን ኢሜይል ወይም ስልክ ቁጥር እና የተላከልዎትን ኮድ ያስገቡ።';
+
+  @override
+  String get invitationEmailLabel => 'የግብዣው ኢሜይል';
+
+  @override
+  String get invitationPhoneLabel => 'የግብዣው ስልክ ቁጥር';
+
+  @override
+  String get invitationCodeLabel => 'የግብዣ ኮድ';
+
+  @override
+  String get invitationCodeInvalid => 'ባለ 6 አሃዝ የግብዣ ኮድ ያስገቡ።';
+
+  @override
+  String get invalidEmailAddress => 'ትክክለኛ ኢሜይል ያስገቡ።';
+
+  @override
+  String get joinShopButton => 'ኮዱን አረጋግጥና ሱቁን ተቀላቀል';
 
   @override
   String get onboardingProfileTitle => 'ስለ እርስዎ ይንገሩን';
@@ -390,6 +421,34 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get cancel => 'ተው';
+
+  @override
+  String get lockConfirmationTitle => 'ሱቄን በእጄን ቆልፈው ይውጡ?';
+
+  @override
+  String get lockConfirmationMessage =>
+      'የሱቅ መለያዎ ክፍት ሆኖ ይቆያል። በሚቀጥለው ጊዜ ሲመለሱ ባዮሜትሪክስን በመጠቀም ይክፈቱት ወይም በኢሜይል ለመግባት ይምረጡ።';
+
+  @override
+  String get lockAndExit => 'ቆልፈው ይውጡ';
+
+  @override
+  String get biometricUnavailable => 'በዚህ መሣሪያ ላይ ባዮሜትሪክ መቆለፊያ አይገኝም።';
+
+  @override
+  String get biometricLockTitle => 'ሱቄን በእጄ ተቆልፏል';
+
+  @override
+  String get biometricLockMessage => 'ሱቅዎን ለመክፈት የጣት አሻራዎን ወይም የፊት መለያዎን ይጠቀሙ።';
+
+  @override
+  String get biometricVerifying => 'በማረጋገጥ ላይ...';
+
+  @override
+  String get biometricUnlockNow => 'አሁን ክፈት';
+
+  @override
+  String get biometricEmailFallback => 'በኢሜይል ይግቡ';
 
   @override
   String get save => 'አስቀምጥ';

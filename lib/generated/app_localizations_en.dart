@@ -31,6 +31,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneNumberLabel => 'Phone Number';
 
   @override
+  String get email => 'Email';
+
+  @override
   String get phoneNumberHint => '911 234 567';
 
   @override
@@ -70,6 +73,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpInvalid => 'Please enter the 6-digit verification code';
+
+  @override
+  String get areYouInvited => 'Are you invited?';
+
+  @override
+  String get invitationJoinTitle => 'Join a shop';
+
+  @override
+  String get invitationJoinSubtitle =>
+      'Enter the email address or phone number that received the invitation, then enter its code.';
+
+  @override
+  String get invitationEmailLabel => 'Invited email address';
+
+  @override
+  String get invitationPhoneLabel => 'Invited phone number';
+
+  @override
+  String get invitationCodeLabel => 'Invitation code';
+
+  @override
+  String get invitationCodeInvalid => 'Enter the 6-digit invitation code.';
+
+  @override
+  String get invalidEmailAddress => 'Enter a valid email address.';
+
+  @override
+  String get joinShopButton => 'Verify code and join shop';
 
   @override
   String get onboardingProfileTitle => 'Tell us about yourself';
@@ -397,6 +428,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get lockConfirmationTitle => 'Lock Suken Beje?';
+
+  @override
+  String get lockConfirmationMessage =>
+      'Your shop session stays signed in. When you return, unlock with biometrics or choose email sign-in.';
+
+  @override
+  String get lockAndExit => 'Lock & Exit';
+
+  @override
+  String get biometricUnavailable =>
+      'Biometric lock is unavailable on this device.';
+
+  @override
+  String get biometricLockTitle => 'Suken Beje Locked';
+
+  @override
+  String get biometricLockMessage =>
+      'Use your fingerprint or face lock to access your shop.';
+
+  @override
+  String get biometricVerifying => 'Verifying...';
+
+  @override
+  String get biometricUnlockNow => 'Unlock Now';
+
+  @override
+  String get biometricEmailFallback => 'Use email instead';
 
   @override
   String get save => 'Save';

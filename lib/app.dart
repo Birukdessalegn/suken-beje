@@ -22,8 +22,10 @@ class SukenBejeApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
-      builder: (context, child) =>
-          BiometricLockGate(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => BiometricLockGate(
+        router: router,
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

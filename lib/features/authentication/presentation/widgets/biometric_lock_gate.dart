@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:suken_beje/core/routing/app_routes.dart';
 import 'package:suken_beje/core/theme/app_colors.dart';
 import 'package:suken_beje/core/theme/app_design_tokens.dart';
+import 'package:suken_beje/core/utils/error_formatter.dart';
+import 'package:suken_beje/generated/app_localizations.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:suken_beje/features/authentication/presentation/providers/biometric_lock_provider.dart';
 import 'package:suken_beje/features/shop_management/presentation/providers/shop_providers.dart';
@@ -10,8 +14,13 @@ import 'package:suken_beje/shared/widgets/suken_logo.dart';
 /// Displays a biometric unlock screen over the app when the user is signed in,
 /// has enabled app lock, and the device has not yet unlocked the current session.
 class BiometricLockGate extends ConsumerStatefulWidget {
-  const BiometricLockGate({super.key, required this.child});
+  const BiometricLockGate({
+    super.key,
+    required this.router,
+    required this.child,
+  });
 
+  final GoRouter router;
   final Widget child;
 
   @override
@@ -21,6 +30,8 @@ class BiometricLockGate extends ConsumerStatefulWidget {
 class _BiometricLockGateState extends ConsumerState<BiometricLockGate>
     with WidgetsBindingObserver {
   bool _promptedForCurrentLock = false;
+  bool _isUsingEmail = false;
+  String? _emailFallbackError;
 
   @override
   void initState() {
@@ -42,8 +53,30 @@ class _BiometricLockGateState extends ConsumerState<BiometricLockGate>
     }
   }
 
+  Future<void> _useEmailInstead() async {
+    if (_isUsingEmail) return;
+    setState(() {
+      _isUsingEmail = true;
+      _emailFallbackError = null;
+    });
+    try {
+      await ref.read(activeShopIdProvider.notifier).clear();
+      await ref.read(authRepositoryProvider).signOut();
+      if (mounted) widget.router.go(AppRoutes.login);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _emailFallbackError = ErrorFormatter.friendlyMessage(error);
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isUsingEmail = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final uid = ref.watch(authStateProvider).valueOrNull;
     final lockState = ref.watch(biometricLockProvider);
     final showLock = uid != null && lockState.shouldShowLock;
@@ -77,9 +110,9 @@ class _BiometricLockGateState extends ConsumerState<BiometricLockGate>
                       children: [
                         const SukenLogo(size: 84, inverted: true),
                         const SizedBox(height: AppSpacing.xl),
-                        const Text(
-                          'Suken Beje Locked',
-                          style: TextStyle(
+                        Text(
+                          l10n.biometricLockTitle,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
@@ -87,17 +120,18 @@ class _BiometricLockGateState extends ConsumerState<BiometricLockGate>
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
-                          'Use your fingerprint or face lock to access your shop.',
+                          l10n.biometricLockMessage,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 13.5,
                             color: Colors.white.withValues(alpha: 0.85),
                           ),
                         ),
-                        if (lockState.errorMessage != null) ...[
+                        if (lockState.errorMessage != null ||
+                            _emailFallbackError != null) ...[
                           const SizedBox(height: AppSpacing.lg),
                           Text(
-                            lockState.errorMessage!,
+                            _emailFallbackError ?? lockState.errorMessage!,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: AppColors.champagneGold,
@@ -119,11 +153,12 @@ class _BiometricLockGateState extends ConsumerState<BiometricLockGate>
                               foregroundColor: AppColors.primaryPurple,
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
-                            icon: const Icon(Icons.fingerprint_rounded, size: 24),
+                            icon:
+                                const Icon(Icons.fingerprint_rounded, size: 24),
                             label: Text(
                               lockState.isAuthenticating
-                                  ? 'Verifying...'
-                                  : 'Unlock Now',
+                                  ? l10n.biometricVerifying
+                                  : l10n.biometricUnlockNow,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
@@ -133,16 +168,15 @@ class _BiometricLockGateState extends ConsumerState<BiometricLockGate>
                         ),
                         const SizedBox(height: AppSpacing.md),
                         TextButton(
-                          onPressed: () async {
-                            await ref
-                                .read(activeShopIdProvider.notifier)
-                                .clear();
-                            await ref.read(authRepositoryProvider).signOut();
-                          },
+                          onPressed: _isUsingEmail ? null : _useEmailInstead,
                           style: TextButton.styleFrom(
                             foregroundColor: Colors.white70,
                           ),
-                          child: const Text('Sign Out'),
+                          child: Text(
+                            _isUsingEmail
+                                ? l10n.biometricVerifying
+                                : l10n.biometricEmailFallback,
+                          ),
                         ),
                       ],
                     ),
