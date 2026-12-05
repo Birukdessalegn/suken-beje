@@ -41,16 +41,30 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
               alignment: Alignment.center,
               children: [
                 MobileScanner(
-                  onDetect: (capture) {
-                    for (final barcode in capture.barcodes) {
-                      final raw = barcode.rawValue;
-                      if (raw != null && raw.isNotEmpty) {
-                        _returnCode(raw);
-                        break;
+                    onDetect: (capture) {
+                      for (final barcode in capture.barcodes) {
+                        final raw = barcode.rawValue;
+
+                        if (raw != null && raw.isNotEmpty) {
+                          _returnCode(raw);
+                          break;
+                        }
                       }
-                    }
-                  },
-                ),
+                    },
+                    errorBuilder: (context, error, child) {
+                      debugPrint('CAMERA ERROR: $error');
+
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            'Camera error:\n${error.errorCode}\n${error.errorDetails?.message ?? error.toString()}',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 Container(
                   width: 240,
                   height: 150,
